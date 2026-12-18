@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="Linkee Vault 安全中心：密码只存密文、AI 不接触密码、开源加密核心与可验证发布。" />
+  <title>安全中心 · Linkee Vault</title>
+  <link rel="stylesheet" href="./prism-generated/tokens.css" />
+  <link rel="stylesheet" href="./style.css?v=066" />
+  <script src="./theme.js?v=066"></script>
+  <script src="./security.js?v=066" defer></script>
+</head>
+<body data-product="vault" class="security-page">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="security-shell">
+    <header class="security-topbar">
+      <a class="security-brand" href="/vault/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="brand-path" d="M8 7v13a5 5 0 0 0 5 5h11M8 15h9a5 5 0 0 0 5-5V7" /><circle class="brand-node" cx="8" cy="7" r="2.25" /><circle class="brand-node" cx="22" cy="7" r="2.25" /><circle class="brand-node" cx="24" cy="25" r="2.25" /></svg><span><strong>Linkee Vault</strong><small>安全中心</small></span></a>
+      <nav class="security-nav" aria-label="安全中心辅助导航"><a id="security-report" href="mailto:support@linkee.top?subject=%5Blinkee-vault%5D%20">报告漏洞</a><a class="security-login" href="/vault/auth/login">微信扫码登录</a><button type="button" class="secondary theme-toggle"><span class="theme-toggle-label" aria-hidden="true">深色</span></button></nav>
+    </header>
+    <main id="main" class="security-main">
+      <section class="security-hero panel" aria-labelledby="security-title">
+        <div><p class="eyebrow">零知识 · 可验证</p><h1 id="security-title">服务器解不开，AI 看不到。</h1><p class="lead">主密码只在你的设备上解密，密码只以密文保存；AI 只能让命令使用凭据，拿不到密码内容。</p></div>
+        <div class="security-actions"><a class="btn" href="/vault/auth/login">登录管理中心</a></div>
+        <ul class="trust-row" aria-label="四条安全承诺"><li><a class="trust-chip" href="#boundary">密码只存密文</a></li><li><a class="trust-chip" href="#ai">AI 不接触明文</a></li><li><a class="trust-chip" href="#open-source">加密核心已开源</a></li><li><a class="trust-chip" href="/vault/#/audit">每次取用有审计</a></li></ul>
+        <p class="security-freshness">最近验证：2026-12-11 · 4 个开源仓与 AI 辅助安全审计报告链接可用（非第三方审计）</p>
+      </section>
+      <div class="tabs security-tabs" role="tablist" aria-label="安全证据主题">
+        <button id="security-tab-boundary" role="tab" aria-selected="true" aria-controls="boundary" data-security-tab="boundary">数据边界</button>
+        <button id="security-tab-ai" role="tab" aria-selected="false" aria-controls="ai" data-security-tab="ai" tabindex="-1">AI 边界</button>
+        <button id="security-tab-open-source" role="tab" aria-selected="false" aria-controls="open-source" data-security-tab="open-source" tabindex="-1">开源验证</button>
+        <button id="security-tab-threat-model" role="tab" aria-selected="false" aria-controls="threat-model" data-security-tab="threat-model" tabindex="-1">威胁模型</button>
+      </div>
+      <div class="security-content" data-scroll-region="technical" tabindex="0" aria-label="安全技术证据，可滚动面板">
+        <section id="boundary" class="security-section" role="tabpanel" aria-labelledby="security-tab-boundary">
+          <header class="section-head"><p class="eyebrow">01 · 数据边界</p><h2 id="boundary-title">密码只在三个地方之间流动，其中两个由你控制。</h2><p class="plain-summary">简单说：你的设备负责解密，云端只保存密文，AI 只获得使用能力。下面保留完整数据流和可见范围。</p></header>
+          <details class="evidence-disclosure"><summary>查看数据流与服务器可见范围</summary><div class="evidence-body">
+            <div class="flow-grid"><article class="flow-card"><span class="flow-index">01</span><h3>你的设备</h3><p>主密码在这里派生密钥并解密。明文只存在内存里；浏览器页面关闭或 5 分钟无操作即清除。</p><span class="flow-tag">唯一能解密的地方</span></article><div class="flow-arrow" aria-hidden="true">→</div><article class="flow-card"><span class="flow-index">02</span><h3>Linkee 云端</h3><p>只存条目 ID、版本号、密码密文、包装后的密钥和最小元数据（条目名/字段名用于检索）。没有主密码，数据库和备份都无法还原密码。</p><span class="flow-tag">密码只存密文，不解密</span></article><div class="flow-arrow" aria-hidden="true">→</div><article class="flow-card"><span class="flow-index">03</span><h3>AI / 大模型</h3><p>通过 MCP 调用 <code>vault_exec</code>：密码只注入子进程环境变量；返回给模型的输出会按本次 Secret 值脱敏。</p><span class="flow-tag">只拿到「能用」</span></article></div>
+            <div class="visibility-grid"><section class="panel visibility-card"><h3>服务器看得到</h3><ul class="check-list"><li>账户 ID、设备 ID 与设备名</li><li>条目 ID、版本号、密码密文长度</li><li>条目名与字段名（只为网页检索，不含值）</li><li>审计时间、动作、结果、程序标识</li></ul></section><section class="panel visibility-card"><h3>服务器永远看不到</h3><ul class="check-list forbid"><li>主密码、恢复密钥</li><li>密码、用户名、备注明文</li><li>ARK、item_key 等可解密材料</li><li>任何可以直接还原密码的字段</li></ul></section></div>
+          </div></details>
+        </section>
+        <section id="ai" class="security-section hidden" role="tabpanel" aria-labelledby="security-tab-ai">
+          <header class="section-head"><p class="eyebrow">02 · AI 边界</p><h2 id="ai-title">AI 在调用密码，但它不知道密码是什么。</h2><p class="plain-summary">这不是靠提示词约束，而是工具面本身没有「读取明文」。AI 可以执行命令，但拿不到密码值。</p></header>
+          <details class="evidence-disclosure"><summary>查看 MCP 调用链、工具面与限制</summary><div class="evidence-body">
+            <div class="panel code-panel"><pre class="flow-code"><code>AI Agent
+   │  调用 MCP 工具
+   ▼
+lkv mcp  ──►  vault_exec
+                 │  解密本地库，把 Secret 注入子进程环境变量
+                 ▼
+              你的命令（curl / git / psql …）
+                 │  只返回命令输出
+                 ▼
+              输出脱敏（原值 / URL 编码 / base64）
+                 │
+                 ▼
+              模型看到：HTTP 200、命令结果、结构化字段
+              模型看不到：密码、Token、恢复密钥</code></pre></div>
+            <div class="ai-boundary-grid"><article class="panel boundary-card"><h3>工具面最小</h3><p><code>vault_list</code> / <code>vault_status</code> / <code>vault_exec</code> / <code>vault_generate</code> / <code>vault_request</code>。没有 reveal、copy、export。</p></article><article class="panel boundary-card"><h3>新密码也不回显</h3><p><code>vault_generate</code> 在本地生成随机密码并直接写入保险库；AI 只收到字段名和版本号，生成的值不会进入模型上下文。</p></article><article class="panel boundary-card"><h3>人类输入也不经过模型</h3><p><code>vault_request</code> 打开本机安全输入框，人输入后直接写入；AI 只收到「已保存」。</p></article></div>
+            <p class="boundary-warning"><strong>边界说明：</strong>如果 AI 自己把密码写进文件、拼进 URL 或发给第三方，任何密码库都无法阻止。我们做的是不让密码进入模型上下文，并用权限三档与审计让这类行为可发现、可追溯。</p>
+          </div></details>
+        </section>
+        <section id="open-source" class="security-section hidden" role="tabpanel" aria-labelledby="security-tab-open-source">
+          <header class="section-head"><p class="eyebrow">03 · 开源与验证</p><h2 id="open-title">不要相信我们的说法，用代码和哈希自己验证。</h2><p class="plain-summary">加密核心、CLI、服务端与网页均已开源。尚未提供的发布校验文件会明确标注，不把计划写成已完成。</p></header>
+          <details class="evidence-disclosure"><summary>查看源码仓、审计报告与复跑命令</summary><div class="evidence-body">
+            <div class="open-grid"><article class="panel open-card"><span class="badge badge-ok">已开源</span><h3>加密核心 linkee-vault-core</h3><p>Argon2id 密钥派生、AES-256-GCM 加解密、密钥层级、恢复码、审计哈希链。MIT OR Apache-2.0。</p><a class="text-link" href="https://gitee.com/activeclub/linkee-vault-core" target="_blank" rel="noopener">去 Gitee 审查源码 →</a></article><article class="panel open-card"><span class="badge badge-ok">已开源</span><h3>CLI · 服务端 · Web</h3><p>三个仓已公开（MIT OR Apache-2.0）：完成密钥扫描、独立许可证与可复现构建整理，欢迎直接审查。</p><p class="hint"><a class="text-link" href="https://gitee.com/activeclub/linkee-vault-cli" target="_blank" rel="noopener">CLI 源码</a> · <a class="text-link" href="https://gitee.com/activeclub/linkee-vault-service" target="_blank" rel="noopener">服务端源码</a> · <a class="text-link" href="https://gitee.com/activeclub/linkee-vault-web" target="_blank" rel="noopener">Web 源码</a> · <a class="text-link" href="https://gitee.com/activeclub/linkee-vault-core/blob/master/SECURITY-AUDIT-20261211.md" target="_blank" rel="noopener">AI 辅助安全审计报告（非第三方）</a></p></article></div>
+            <div class="panel verify-panel"><h3>你可以复跑的验证</h3><ol class="verify-steps"><li><strong>检查发布产物</strong><code>shasum -a 256 lkv-darwin-universal &amp;&amp; cat lkv-darwin-universal.sha256</code><span class="hint">当前网页未列出 SHA256SUMS 下载页；发布产物生成后在此补充。</span></li><li><strong>检查 MCP 工具面</strong><code>scripts/verify-mcp.sh  # 断言工具表不含 reveal / copy / export</code></li><li><strong>检查输出脱敏</strong><code>scripts/verify-mcp.sh  # 断言 vault_exec 返回体不含测试 Secret（仅 MCP 层脱敏）</code></li><li><strong>检查服务端数据</strong><code>vault_item 只有 meta_ct / secret_ct / wrapped keys；vault_item_index 只有条目名/字段名，没有 password / username / notes 明文字段</code></li></ol><p class="hint">完整的检查脚本与审计范围见仓库内 <code>scripts/verify-release.sh</code>、<code>scripts/verify-mcp.sh</code> 与 <code>OPEN-SOURCE-READY.md</code>。</p><p class="hint"><strong>边界说明：</strong><code>lkv exec</code> 会把子进程 stdout 直接输出到终端，CLI 终端本身不做脱敏；请不要用它 echo 真实密码。MCP 的 <code>vault_exec</code> 才会对返回给模型的输出做 Secret 值脱敏。</p></div>
+          </div></details>
+        </section>
+        <section id="threat-model" class="security-section hidden" role="tabpanel" aria-labelledby="security-tab-threat-model">
+          <header class="section-head"><p class="eyebrow">04 · 威胁模型</p><h2 id="threat-title">我们保护什么，不保护什么。</h2><p class="plain-summary">零知识并不等于没有风险。它能降低云端泄露的风险，但不能替代设备安全，也无法阻止你或 AI 主动把密码发到外部。</p></header>
+          <details class="evidence-disclosure"><summary>查看能防住与不能防住的完整边界</summary><div class="evidence-body"><div class="threat-grid"><article class="panel threat-card ok"><h3>零知识能防住</h3><ul class="check-list"><li>服务器数据库泄露、备份泄露、运维误操作</li><li>云厂商内部人员直接查看存储</li><li>网络传输被截获（TLS 之外再加一层密文）</li></ul></article><article class="panel threat-card no"><h3>零知识不能防住</h3><ul class="check-list forbid"><li>恶意服务端篡改下发的网页或客户端（正在使用的那一刻）</li><li>本机被完全控制、键盘记录、恶意进程</li><li>钓鱼、社会工程骗取主密码或恢复密钥</li><li>AI 自己把密码写到外部（密码库只能审计，不能替它保密）</li></ul></article></div><p class="boundary-warning">我们不做无法证明的承诺。我们能承诺的是：<strong>服务器上的数据无法解密</strong>；剩下的风险，用设备批准、权限三档、审计和开源验证一起降低。</p></div></details>
+        </section>
+      </div>
+    </main>
+    <footer class="security-footer"><p>Linkee Vault · 密码只存密文 · AI 不接触明文</p><p><a href="/vault/">返回管理中心</a> · <a href="mailto:support@linkee.top">support@linkee.top</a> · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">浙ICP备2022005517号</a></p></footer>
+  </div>
+</body>
+</html>

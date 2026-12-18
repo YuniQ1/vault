@@ -1,0 +1,45 @@
+[package]
+name = "linkee-vault-cli"
+version = "0.4.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Linkee Vault 桌面 CLI 与守护进程（specs/028）"
+
+[lib]
+name = "linkee_vault_cli"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+ciborium = "0.2"
+clap = { version = "4", features = ["derive"] }
+linkee-vault-core = { path = "../core" }
+p256 = { version = "0.14", features = ["ecdsa"] }
+csv = "1"
+rand = "0.8"
+rand_core = { version = "0.6", features = ["getrandom"] }
+getrandom = "0.2"
+rpassword = "7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+ureq = { version = "2", features = ["json"] }
+chrono = { version = "0.4", features = ["serde"] }
+hex = "0.4"
+hostname = "0.4"
+
+[dev-dependencies]
+assert_cmd = "2"
+predicates = "3"
+tempfile = "3"
+
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Security_Credentials",
+    "Win32_Foundation",
+    "Win32_System_Console",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }

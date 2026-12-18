@@ -1,0 +1,10 @@
+# 构建产物（禁止提交）
+/target
+
+# 编辑器 / 系统垃圾文件
+**/*.rs.bk
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo

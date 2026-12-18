@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="Linkee Vault：给 AI 用的密码保险箱。服务器只存密文，AI 只调用、不读密码。" />
+  <title>Linkee Vault</title>
+  <link rel="stylesheet" href="./prism-generated/tokens.css" />
+  <link rel="stylesheet" href="./style.css?v=066" />
+  <script src="./theme.js?v=066"></script>
+</head>
+<body data-product="vault" class="logged-out">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="账户、解锁与导航">
+      <div class="sidebar-head">
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="brand-path" d="M8 7v13a5 5 0 0 0 5 5h11M8 15h9a5 5 0 0 0 5-5V7" /><circle class="brand-node" cx="8" cy="7" r="2.25" /><circle class="brand-node" cx="22" cy="7" r="2.25" /><circle class="brand-node" cx="24" cy="25" r="2.25" /></svg>
+          <div><p class="brand-name">Linkee Vault</p><p class="sub">AI 密码保险箱</p></div>
+        </div>
+        <button id="drawer-close" type="button" class="icon-btn drawer-only" aria-label="关闭菜单">×</button>
+      </div>
+      <nav id="side-nav" class="side-nav hidden" aria-label="管理中心导航">
+        <p class="nav-group-title">保险箱</p>
+        <a id="nav-home" href="#/home" data-tab="home" aria-current="page"><span class="nav-index">01</span>首页取用</a>
+        <a id="nav-credentials" href="#/credentials" data-tab="credentials"><span class="nav-index">02</span>密码条目</a>
+        <a id="nav-changes" href="#/changes" data-tab="changes"><span class="nav-index">03</span>变更历史</a>
+        <p class="nav-group-title">智能接入</p>
+        <a id="nav-ai" href="#/ai" data-tab="ai"><span class="nav-index">04</span>AI 接入</a>
+        <p class="nav-group-title">安全与证据</p>
+        <a id="nav-audit" href="#/audit" data-tab="audit"><span class="nav-index">05</span>访问记录</a>
+        <a id="nav-devices" href="#/devices" data-tab="devices"><span class="nav-index">06</span>设备</a>
+        <a id="nav-security" href="/vault/security" target="_blank" rel="noopener"><span class="nav-index">↗</span>安全中心</a>
+      </nav>
+      <section id="unlock-card" class="unlock-card hidden" aria-labelledby="unlock-card-title">
+        <h2 id="unlock-card-title" class="sidebar-title">本地解锁</h2>
+        <p class="mode-line" id="mode-line"><span class="state-dot locked" aria-hidden="true"></span><span id="credential-mode">未解锁</span><span id="unlock-countdown" class="countdown"></span></p>
+        <p id="unlock-summary" class="unlock-help">明文只在本机内存中出现。</p>
+        <button id="sidebar-unlock-btn" type="button" class="secondary">解锁保险箱</button>
+        <button id="lock-btn" type="button" class="secondary hidden">立即锁定</button>
+      </section>
+      <div id="account-block" class="sidebar-foot hidden">
+        <div class="account"><p class="label-text">当前账户</p><p id="who" class="who">未登录</p></div>
+        <button id="logout" type="button" class="secondary hidden">退出登录</button>
+        <details id="account-admin" class="danger-panel hidden"><summary>账户管理 · 删除账户（危险操作）</summary><div class="danger-zone"><p>删除后云端密码库数据会被清空，且<strong>不可恢复</strong>。操作前请确认已在本地做好备份。</p><button id="delete-account" type="button" class="danger">删除账户…</button></div></details>
+      </div>
+    </aside>
+    <div id="drawer-scrim" class="drawer-scrim hidden"></div>
+    <div class="main-col">
+      <header class="topbar">
+        <p class="crumb">Linkee Vault<span aria-hidden="true"> / </span><span id="crumb-page">首页取用</span></p>
+        <div class="topbar-actions"><a class="topbar-link" href="/vault/security" target="_blank" rel="noopener">安全中心</a><button type="button" class="secondary theme-toggle"><span class="theme-toggle-label" aria-hidden="true">深色</span></button></div>
+      </header>
+      <header id="mobile-bar" class="mobile-bar hidden">
+        <button id="mobile-lock-action" type="button" class="mobile-state"><span class="state-dot locked" aria-hidden="true"></span><span id="mobile-state-text">未解锁</span></button>
+        <div class="mobile-bar-actions"><button type="button" class="secondary theme-toggle mobile-only-inline"><span class="theme-toggle-label" aria-hidden="true">深色</span></button><button id="drawer-open" type="button" class="secondary" aria-controls="sidebar" aria-expanded="false">菜单</button></div>
+      </header>
+      <main id="main">
+        <section id="login-gate" class="gate" aria-labelledby="gate-title">
+          <header class="gate-nav">
+            <div class="gate-brand-lockup"><svg class="gate-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="gate-path" d="M8 7v13a5 5 0 0 0 5 5h11M8 15h9a5 5 0 0 0 5-5V7" /><circle class="gate-node" cx="8" cy="7" r="2.25" /><circle class="gate-node" cx="22" cy="7" r="2.25" /><circle class="gate-node" cx="24" cy="25" r="2.25" /></svg><span><strong>Linkee Vault</strong><small>安全密码库</small></span></div>
+            <div class="gate-nav-links"><a href="/vault/security">安全中心</a><span class="public-badge">公开可验证</span></div>
+          </header>
+          <div class="gate-grid">
+            <div class="gate-copy">
+              <p class="eyebrow">AI 时代的密码保险箱</p><h1 id="gate-title" aria-label="AI 只调用，不读密码。">AI 只调用，<br />不读密码。</h1>
+              <p class="lead">密码只以密文上云；AI 通过 MCP 只执行命令，看不到明文。服务器也解不开。</p>
+              <div class="gate-cta"><a id="login-btn" class="btn" href="/vault/auth/login">微信扫码登录</a><span class="gate-note">主密码不上传 · 忘记无法找回</span></div>
+              <ul class="trust-row" aria-label="四条安全承诺"><li><a class="trust-chip" href="/vault/security#boundary">密码只存密文</a></li><li><a class="trust-chip" href="/vault/security#ai">AI 不接触明文</a></li><li><a class="trust-chip" href="/vault/security#open-source">源码已开源</a></li><li><a class="trust-chip" href="/vault/security#open-source">每次取用有审计</a></li></ul>
+            </div>
+            <aside class="gate-proof" aria-label="产品安全边界示例"><p class="eyebrow">默认锁定 · 本地解密</p><h2>能用，不等于能看</h2><dl class="proof-facts"><div><dt>服务器保存</dt><dd>密文与最小检索元数据</dd></div><div><dt>AI 获得</dt><dd>命令执行能力，不是密码</dd></div><div><dt>你可以核对</dt><dd>设备、每次取用与异常结果</dd></div></dl><p class="proof-foot">真实安全边界 · 示例界面</p></aside>
+          </div>
+          <div class="gate-bottom"><button id="gate-guide-open" type="button" class="secondary">3 分钟开始使用 Vault</button><a href="/vault/security">查看安全模型与开源验证 →</a></div>
+        </section>
+        <template id="gate-guide-template">
+          <div class="guide-content" id="gate-help">
+            <h3 id="gate-onboard-title">3 分钟开始使用 Vault</h3>
+            <ol class="guide-steps"><li><strong>1 · 扫码登录</strong><p>微信扫码进入你的密码保险箱；首次登录自动创建账户。</p></li><li><strong>2 · 设置或输入主密码</strong><p>主密码只在你的设备解密，不上传、不保存；忘记后无法找回。</p></li><li><strong>3 · 在网页管理密码条目</strong><p>搜索、复制、新增条目；设备与访问记录同处管理。</p></li><li><strong>4 · 在终端或 AI 中使用</strong><p>安装 CLI 后运行一次 <code>lkv setup --agent pi --write</code>；AI 通过 MCP 只调用、不读密码。</p></li></ol>
+            <h3>给 AI 使用（推荐）</h3><p>AI 只拿到「能用」，服务器看不到密码内容；你可以自己验证。一条命令接入 pi / Claude Code / Cursor；AI 工具面只有 list / exec / generate / request，没有查看明文、复制或导出。</p>
+            <pre class="gate-code"><code>curl -fsSL https://linkee.top/vault/install.sh | bash
+lkv login
+lkv setup --agent pi --write
+
+vault_list      # 只看条目名 / 字段名
+vault_exec      # 密码注入子进程，不返回明文
+vault_generate  # 生成并保存新密码，不回显值</code></pre>
+            <h3>网页使用与安全边界</h3><p>登录后可以搜索密码条目、复制字段、查看设备与访问记录。解锁只在浏览器内存进行，关闭页面或切到后台会自动清除；连续使用状态下，5 分钟无操作也会锁定。</p><p>主密码只在浏览器或本机解密，不上传服务器，也不写入本地存储。忘记主密码无法找回，请提前保存恢复信息。服务器上的密文无法解密；恶意服务端仍可能篡改下发的网页或客户端，这一点写在安全中心的威胁模型里。</p>
+            <h3>离线、在线与字段合并</h3><p>离线也能用，在线自动同步：已有离线库只需执行 <code>lkv login</code> 并输入主密码，即可完成云加入和同步；<code>lkv set</code> 写入、<code>lkv exec</code> 注入，不同字段自动合并。新建条目默认允许 AI 使用，同字段冲突由你确认。</p>
+          </div>
+        </template>
+
+        <section id="tab-home" class="tab-panel hidden" aria-labelledby="page-title-home">
+          <header class="page-head"><div><p class="page-kicker">密码取用台</p><h1 id="page-title-home">找到密码，安全取用</h1><p class="page-sub">先搜索并复制，再看安全状态；不必在多张报表之间来回找。</p></div></header>
+          <form id="home-search-form" class="task-toolbar search-panel" role="search" aria-label="首页搜索密码"><label class="field field-grow" for="home-search"><span class="label-text">搜索条目名或字段名</span><input id="home-search" type="search" placeholder="输入名称或字段，例如 GitHub、password" autocomplete="off" /></label><button type="submit" class="secondary">搜索</button></form>
+          <div class="home-workspace task-body">
+            <section class="collection-panel" aria-labelledby="home-results-title"><div class="list-head"><h2 id="home-results-title">搜索结果</h2><span id="home-total" class="muted"></span></div><div id="home-error" class="inline-error hidden" role="alert"><p id="home-error-text"></p><button id="home-retry" type="button" class="secondary">重试</button></div><div class="list-viewport" id="home-list-viewport"><div id="home-credential-list" class="list" aria-label="首页密码搜索结果"></div></div></section>
+            <aside class="home-aside">
+              <section class="compact-status" aria-labelledby="home-status-title"><div><p class="status-kicker" id="home-status-title">安全状态</p><p class="status-line"><span id="home-state-dot" class="state-dot locked" aria-hidden="true"></span><strong id="home-state-text">未解锁</strong><span id="home-countdown" class="countdown"></span></p><p id="home-status-hint" class="hint">只能查看非敏感条目信息。</p></div><button id="home-lock-cta" type="button" class="secondary">去解锁</button><dl class="status-facts"><div><dt>设备</dt><dd id="home-device-fact">加载中</dd></div><div><dt>最近异常</dt><dd id="home-anomaly">加载中</dd></div></dl><span id="home-last-unlock" class="sr-only">—</span></section>
+              <section class="recent-panel" aria-labelledby="home-recent-title"><div class="list-head"><h2 id="home-recent-title">最近使用</h2><a href="#/audit">审计</a></div><div id="home-recent-list" class="recent-list"></div></section>
+            </aside>
+          </div>
+          <nav id="home-pager" class="pager" aria-label="首页密码分页"><output id="home-page-size" class="pager-size">自动</output><div class="pager-controls"><button id="home-prev" type="button" class="secondary">上一页</button><div id="home-page-numbers" class="page-numbers"></div><span id="home-page-info" class="page-info">第 1 / 1 页</span><button id="home-next" type="button" class="secondary">下一页</button></div></nav>
+        </section>
+
+        <section id="tab-credentials" class="tab-panel hidden" aria-labelledby="page-title-credentials">
+          <header class="page-head"><div><p class="page-kicker">保险箱</p><h1 id="page-title-credentials">密码条目</h1><p class="page-sub">紧凑列表只显示元数据；字段显示与复制在同屏详情中完成。</p></div></header>
+          <div class="task-toolbar credential-tools"><p id="credential-locked-note" class="notice"><span class="state-dot locked" aria-hidden="true"></span><span>未解锁：仅显示条目名与字段名。</span><button id="goto-unlock" type="button" class="link-btn">去解锁</button></p><form id="credential-search-form" class="search-panel" role="search" aria-label="筛选密码条目"><label class="field field-grow" for="credential-search"><span class="label-text">搜索条目名或字段名</span><input id="credential-search" type="search" placeholder="例如：阿里云、access_key、数据库" autocomplete="off" /></label><button id="credential-search-btn" type="submit" class="secondary">搜索</button></form></div>
+          <div class="collection-panel task-body"><div class="list-head"><h2 id="credential-heading">条目列表</h2><span id="credential-total" class="muted"></span></div><div id="credential-error" class="inline-error hidden" role="alert"><p id="credential-error-text"></p><details id="credential-error-detail" class="tech-detail hidden"><summary>技术细节</summary><code id="credential-error-code"></code></details><button id="credential-retry" type="button" class="secondary">重试</button></div><div class="data-table cred-data"><div class="data-head cred-head"><span>名称</span><span>字段</span><span>AI 权限</span><span>版本</span><span>操作</span></div><div class="list-viewport" id="credential-list-viewport"><div id="credential-list" class="list" aria-label="密码条目列表"></div></div></div><p id="credential-status" class="hint" role="status"></p></div>
+          <nav id="credential-pager" class="pager" aria-label="密码条目分页"><output id="credential-page-size" class="pager-size">自动</output><div class="pager-controls"><button id="credential-prev" type="button" class="secondary">上一页</button><div id="credential-page-numbers" class="page-numbers"></div><span id="credential-page-info" class="page-info">第 1 / 1 页</span><button id="credential-next" type="button" class="secondary">下一页</button></div></nav>
+        </section>
+
+        <section id="tab-ai" class="tab-panel hidden" aria-labelledby="page-title-ai">
+          <header class="page-head"><div><p class="page-kicker">智能接入</p><h1 id="page-title-ai">AI 接入</h1><p class="page-sub">让 AI 使用凭据，而不是读取凭据；能力、边界与记录可随时核对。</p></div></header>
+          <div class="task-toolbar"><div class="tabs" role="tablist" aria-label="AI 接入主题"><button id="ai-tab-guide" role="tab" aria-selected="true" aria-controls="ai-panel-guide" data-ai-tab="guide">接入指南</button><button id="ai-tab-boundary" role="tab" aria-selected="false" aria-controls="ai-panel-boundary" data-ai-tab="boundary" tabindex="-1">能力与边界</button><button id="ai-tab-recent" role="tab" aria-selected="false" aria-controls="ai-panel-recent" data-ai-tab="recent" tabindex="-1">最近取用</button></div></div>
+          <div class="ai-panels task-body">
+            <section id="ai-panel-guide" class="ai-topic" role="tabpanel" aria-labelledby="ai-tab-guide" data-scroll-region="technical" tabindex="0"><div class="ai-command"><div><p class="eyebrow">MCP 原生 · 默认安全</p><h2>一条命令接入</h2><p class="hint">安装 CLI、登录、写入 MCP 配置；重启 agent 后出现 vault_* 工具。</p><pre class="gate-code ai-code" id="ai-setup-code"><code>curl -fsSL https://linkee.top/vault/install.sh | bash
+lkv login
+lkv setup --agent pi --write</code></pre><button type="button" class="btn" data-copy-target="ai-setup-code">复制命令</button><p class="hint">Claude Code 用 <code>lkv setup --agent claude</code>；Cursor 用 <code>--agent cursor</code>。</p></div><div class="ai-command-facts"><div><span class="fact-label">AI 拿到</span><strong>「能用」</strong><p>密码注入子进程环境变量，不进入聊天或模型上下文。</p></div><div><span class="fact-label">AI 拿不到</span><strong>密码明文</strong><p>没有 reveal / copy / export 工具；输出按本次 Secret 值脱敏。</p></div><div><span class="fact-label">你能看到</span><strong>每次取用</strong><p>exec / generate 都写本地与云端审计，可按设备、日期筛选。</p></div></div></div></section>
+            <section id="ai-panel-boundary" class="ai-topic hidden" role="tabpanel" aria-labelledby="ai-tab-boundary" data-scroll-region="technical" tabindex="0"><div class="ai-grid"><section class="panel"><h2>AI 能做什么</h2><ul class="tool-list"><li><code>vault_status</code><span>查看本地库是否已解锁、模式与条目数</span></li><li><code>vault_list</code><span>查看条目名、类型、字段名与环境变量绑定</span></li><li><code>vault_exec</code><span>把密码注入子进程并执行命令，不返回明文</span></li><li><code>vault_generate</code><span>生成新的随机密码并直接保存，不回显值</span></li><li><code>vault_request</code><span>请人本机输入密码，AI 只收到「已保存」</span></li></ul></section><section class="panel"><h2>AI 不能做什么</h2><div class="cannot-list"><div><strong>不能看明文</strong><span>没有 reveal / copy / export 工具，任何工具都不返回 Secret 值。</span></div><div><strong>不能绕过权限</strong><span>条目分 allowed / needs_approval / prohibited 三档，拦截发生在本地客户端。</span></div><div><strong>不能悄悄取用</strong><span>每次 exec / generate 都写审计；你可以随时在访问记录里核对。</span></div></div></section></div><p class="boundary-warning">AI 权限数据当前由客户端维护；网页端列表显示「未接入」时，不代表服务端已经获得该字段。<a href="/vault/security" target="_blank" rel="noopener">打开安全中心验证边界</a>。</p></section>
+            <section id="ai-panel-recent" class="ai-topic collection-panel hidden" role="tabpanel" aria-labelledby="ai-tab-recent"><div class="list-head"><h2>最近 AI 取用</h2><a href="#/audit">查看全部访问记录</a></div><div class="list-viewport" id="ai-list-viewport"><div id="ai-audit-list" class="list event-list" aria-label="最近 AI 取用"></div></div><p id="ai-audit-status" class="hint" role="status"></p><nav id="ai-pager" class="pager" aria-label="AI 取用分页"><output id="ai-page-size" class="pager-size">自动</output><div class="pager-controls"><button id="ai-prev" type="button" class="secondary">上一页</button><div id="ai-page-numbers" class="page-numbers"></div><span id="ai-page-info" class="page-info">第 1 / 1 页</span><button id="ai-next" type="button" class="secondary">下一页</button></div></nav></section>
+          </div>
+        </section>
+
+        <section id="tab-audit" class="tab-panel hidden" aria-labelledby="page-title-audit">
+          <header class="page-head"><div><p class="page-kicker">安全与证据</p><h1 id="page-title-audit">访问记录</h1><p class="page-sub">谁、在什么时候、对哪个条目做了什么，以及结果。</p></div></header>
+          <div class="task-toolbar audit-toolbar"><div class="quick-range" role="group" aria-label="快捷日期"><button type="button" class="secondary" data-audit-range="7">最近 7 天</button><button type="button" class="secondary" data-audit-range="30">最近 30 天</button><button type="button" class="secondary" data-audit-range="">全部</button></div><div class="filter-row"><label class="field" for="audit-action"><span class="label-text">操作类型</span><select id="audit-action"><option value="">全部</option><option value="exec">AI 取用</option><option value="read">查看密码</option><option value="copy">复制</option><option value="item_create">新建条目</option><option value="item_update">更新条目</option><option value="item_delete">删除条目</option><option value="permission_change">修改 AI 权限</option><option value="unlock">解锁</option><option value="sync">同步</option><option value="device_approve">批准设备</option><option value="device_revoke">撤销设备</option><option value="device_lock_all">锁定所有设备</option></select></label><label class="field" for="audit-device"><span class="label-text">设备</span><select id="audit-device"><option value="">全部设备</option></select></label><label class="field audit-date-field" for="audit-since"><span class="label-text">起始日期</span><input id="audit-since" type="date" /></label><label class="field audit-date-field" for="audit-until"><span class="label-text">结束日期</span><input id="audit-until" type="date" /></label><button id="audit-refresh" type="button" class="secondary">刷新</button><button id="audit-export" type="button" class="secondary">导出 CSV</button></div><p id="audit-date-error" class="field-error hidden" role="alert">结束日期不能早于起始日期。</p></div>
+          <div class="collection-panel task-body"><div class="list-head"><h2 id="audit-heading">记录列表</h2><span id="audit-total" class="muted"></span></div><div id="audit-error" class="inline-error hidden" role="alert"><p id="audit-error-text"></p><details id="audit-error-detail" class="tech-detail hidden"><summary>技术细节</summary><code id="audit-error-code"></code></details><button id="audit-retry" type="button" class="secondary">重试</button></div><div class="data-table audit-data"><div class="list-viewport" id="audit-list-viewport"><div id="audit-list" class="event-list" aria-label="访问记录列表"></div></div></div></div>
+          <nav id="audit-pager" class="pager" aria-label="访问记录分页"><output id="audit-page-size" class="pager-size">自动</output><div class="pager-controls"><button id="audit-prev" type="button" class="secondary">上一页</button><div id="audit-page-numbers" class="page-numbers"></div><span id="audit-page-info" class="page-info">第 1 / 1 页</span><button id="audit-next" type="button" class="secondary">下一页</button></div></nav>
+        </section>
+
+        <section id="tab-devices" class="tab-panel hidden" aria-labelledby="page-title-devices">
+          <header class="page-head"><div><p class="page-kicker">安全与证据</p><h1 id="page-title-devices">设备</h1><p class="page-sub">核对已授权设备；撤销和紧急锁定都会先说明后果。</p></div><div class="page-actions"><span id="device-count" class="muted"></span><button id="dev-refresh" type="button" class="secondary">刷新</button></div></header>
+          <div class="task-toolbar device-toolbar"><p class="notice"><strong>紧急处置</strong><span>怀疑主密码泄露时，让所有设备重新验证。</span></p><button id="lock-all" type="button" class="danger">锁定所有设备…</button></div>
+          <div class="collection-panel task-body"><div id="device-error" class="inline-error hidden" role="alert"><p id="device-error-text"></p><details id="device-error-detail" class="tech-detail hidden"><summary>技术细节</summary><code id="device-error-code"></code></details><button id="device-retry" type="button" class="secondary">重试</button></div><div class="list-viewport" id="device-list-viewport"><div id="device-list" class="device-list" aria-label="设备列表"></div></div></div>
+          <nav id="device-pager" class="pager" aria-label="设备分页"><output id="device-page-size" class="pager-size">自动</output><div class="pager-controls"><button id="device-prev" type="button" class="secondary">上一页</button><div id="device-page-numbers" class="page-numbers"></div><span id="device-page-info" class="page-info">第 1 / 1 页</span><button id="device-next" type="button" class="secondary">下一页</button></div></nav>
+        </section>
+
+        <section id="tab-changes" class="tab-panel hidden" aria-labelledby="page-title-changes">
+          <header class="page-head"><div><p class="page-kicker">保险箱</p><h1 id="page-title-changes">变更历史</h1><p class="page-sub">按日期和时间倒序查看元数据变化，不展示密码内容。</p></div><div class="page-actions"><span class="muted">游标分页 · 不伪造总页数</span><button id="chg-refresh" type="button" class="secondary">刷新</button></div></header>
+          <div class="task-toolbar"><p class="notice">每页整页替换；上一页会恢复已经访问过的游标。</p></div>
+          <div class="collection-panel task-body"><div id="change-error" class="inline-error hidden" role="alert"><p id="change-error-text"></p><details id="change-error-detail" class="tech-detail hidden"><summary>技术细节</summary><code id="change-error-code"></code></details><button id="change-retry" type="button" class="secondary">重试</button></div><div class="data-table"><div class="list-viewport" id="change-list-viewport"><div id="change-list" class="change-list" aria-label="变更历史列表"></div></div></div><p id="change-notice" class="hint" role="status"></p></div>
+          <nav id="change-pager" class="pager" aria-label="变更历史分页"><output id="change-page-size" class="pager-size">自动</output><div class="pager-controls"><button id="change-prev" type="button" class="secondary">上一页</button><span id="change-page-info" class="page-info">第 1 页</span><button id="change-next" type="button" class="secondary">下一页</button></div></nav>
+        </section>
+        <p id="error" class="error hidden" role="alert"></p>
+      </main>
+      <footer><p>明文只在本机内存中出现；锁定、关闭页面或切到后台会清除。</p><p><a href="/vault/security">安全中心 · 零知识与开源验证</a> · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">浙ICP备2022005517号</a></p></footer>
+    </div>
+  </div>
+  <nav id="bottom-nav" class="bottom-nav hidden" aria-label="管理中心导航"><a id="bn-home" href="#/home" data-tab="home" aria-current="page">取用</a><a id="bn-credentials" href="#/credentials" data-tab="credentials">条目</a><a id="bn-audit" href="#/audit" data-tab="audit">记录</a><a id="bn-ai" href="#/ai" data-tab="ai">AI</a><a id="bn-devices" href="#/devices" data-tab="devices">设备</a></nav>
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+  <div id="task-overlay" class="modal-overlay hidden"><section class="task-dialog" role="dialog" aria-modal="true" aria-labelledby="task-title"><header class="dialog-head"><div><p class="eyebrow">当前任务</p><h2 id="task-title">详情</h2></div><button id="task-close" type="button" class="icon-btn" aria-label="关闭详情">×</button></header><div id="task-content" class="task-content" data-scroll-region="detail" tabindex="0" aria-label="当前任务详情"></div></section></div>
+  <div id="unlock-overlay" class="modal-overlay hidden"><section class="task-dialog unlock-dialog" role="dialog" aria-modal="true" aria-labelledby="unlock-title" aria-describedby="unlock-description"><header class="dialog-head"><div><p class="eyebrow">只在本机解密</p><h2 id="unlock-title">解锁保险箱</h2></div><button id="unlock-close" type="button" class="icon-btn" aria-label="取消解锁">×</button></header><p id="unlock-description">解锁只恢复你正在查看的详情，不会自动复制密码。5 分钟无操作或切到后台会锁定。</p><div class="field"><label class="label-text" for="master-password">主密码</label><input id="master-password" type="password" autocomplete="off" spellcheck="false" placeholder="输入主密码" aria-describedby="unlock-status unlock-error" /></div><p id="unlock-error" class="field-error hidden" role="alert"></p><p id="unlock-status" class="hint" role="status">主密码不上传，也不写入本地存储。</p><div class="modal-actions"><button id="unlock-cancel" type="button" class="secondary">取消</button><button id="unlock-btn" type="button" class="btn">解锁</button></div></section></div>
+  <div id="modal-overlay" class="modal-overlay hidden"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-body" data-scroll-region="dialog" tabindex="0"><h2 id="modal-title"></h2><p id="modal-body"></p><div id="modal-input-wrap" class="modal-input hidden"><label id="modal-input-label" class="label-text" for="modal-input"></label><input id="modal-input" autocomplete="off" /></div><div class="modal-actions"><button id="modal-cancel" type="button" class="secondary">取消</button><button id="modal-confirm" type="button" class="btn">确认</button></div></div></div>
+  <script src="./app.js?v=066"></script><script src="./support-chat.js?v=066"></script>
+</body>
+</html>

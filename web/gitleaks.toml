@@ -1,0 +1,7 @@
+# 063 安全审计：Prism 令牌生成清单包含的是 SHA-256 哈希，不是 API Key。
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Prism generated token manifest (SHA-256 hashes, no secrets)"
+paths = ['''static/prism-generated/manifest\.json''']

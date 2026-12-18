@@ -1,0 +1,22 @@
+[package]
+name = "linkee-vault-core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+description = "Linkee Vault 客户端加密核心：Argon2id 密钥派生、AES-256-GCM、密钥层级与包装、恢复码、负载填充、审计哈希链"
+repository = "https://github.com/YuniQ1/vault"
+readme = "README.md"
+keywords = ["cryptography", "argon2id", "aes-gcm", "vault", "password-manager"]
+categories = ["cryptography", "authentication"]
+
+[dependencies]
+aes-gcm = "0.10"
+argon2 = "0.5"
+ciborium = "0.2"
+hkdf = "0.12"
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.10"
+thiserror = "2"
+

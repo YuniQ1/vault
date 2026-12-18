@@ -1,0 +1,13 @@
+{
+  "files": {
+    "PrismTokens.kt": "f544c7c024d1ea9d041019bf637cc4c3838f0880f463d0627d81ee29c876fbbd",
+    "PrismTokens.swift": "068cc47b3628bc6bcf47e0a8621ed271d26b28bdb38ab3860630216ff1d036fe",
+    "tailwind.css": "fef69e3edf405f72884b2204456c3bb911c78c21b768d280d7f89ae8883bdee7",
+    "tokens.css": "23827965bb58c9528e5a1efc56c97b6ef6aa2995b7b521968d31b3e790ccfb1d",
+    "tokens.json": "94d672808801cb6289c9f4796b479e2e381f943d4dc45840f52d5dcfd852377a"
+  },
+  "generator": "scripts/sync-prism-tokens.py",
+  "source": "specs/060-prism-design-system/contracts/tokens.json",
+  "sourceSha256": "94d672808801cb6289c9f4796b479e2e381f943d4dc45840f52d5dcfd852377a",
+  "version": "1.0.0"
+}
