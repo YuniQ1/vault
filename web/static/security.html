@@ -7,16 +7,33 @@
   <meta name="description" content="Linkee Vault 安全中心：密码只存密文、AI 不接触密码、开源加密核心与可验证发布。" />
   <title>安全中心 · Linkee Vault</title>
   <link rel="stylesheet" href="./prism-generated/tokens.css" />
-  <link rel="stylesheet" href="./style.css?v=066" />
-  <script src="./theme.js?v=066"></script>
-  <script src="./security.js?v=066" defer></script>
+  <link rel="stylesheet" href="./prism-generated/prism2-ext.css" />
+  <link rel="stylesheet" href="./style.css?v=071" />
+  <script src="./theme.js?v=071"></script>
+  <script src="./security.js?v=071" defer></script>
 </head>
 <body data-product="vault" class="security-page">
   <a class="skip-link" href="#main">跳到主要内容</a>
   <div class="security-shell">
     <header class="security-topbar">
-      <a class="security-brand" href="/vault/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="brand-path" d="M8 7v13a5 5 0 0 0 5 5h11M8 15h9a5 5 0 0 0 5-5V7" /><circle class="brand-node" cx="8" cy="7" r="2.25" /><circle class="brand-node" cx="22" cy="7" r="2.25" /><circle class="brand-node" cx="24" cy="25" r="2.25" /></svg><span><strong>Linkee Vault</strong><small>安全中心</small></span></a>
-      <nav class="security-nav" aria-label="安全中心辅助导航"><a id="security-report" href="mailto:support@linkee.top?subject=%5Blinkee-vault%5D%20">报告漏洞</a><a class="security-login" href="/vault/auth/login">微信扫码登录</a><button type="button" class="secondary theme-toggle"><span class="theme-toggle-label" aria-hidden="true">深色</span></button></nav>
+      <div class="security-left">
+        <a class="security-brand" href="/vault/"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="brand-path" d="M8 7v13a5 5 0 0 0 5 5h11M8 15h9a5 5 0 0 0 5-5V7" /><circle class="brand-node" cx="8" cy="7" r="2.25" /><circle class="brand-node" cx="22" cy="7" r="2.25" /><circle class="brand-node" cx="24" cy="25" r="2.25" /></svg><span><strong>Linkee Vault</strong><small>安全中心</small></span></a>
+        <details class="app-switcher">
+          <summary aria-label="切换 Linkee 应用">应用 <span aria-hidden="true">▾</span></summary>
+          <div class="app-switcher-menu" role="navigation" aria-label="Linkee 全站应用">
+            <p class="app-switcher-head">Linkee 产品矩阵</p>
+            <ul class="app-switcher-list">
+              <li><a href="/"><span>Linkee 官网</span><small>产品总览</small></a></li>
+              <li><a href="/grove/"><span>知识林 Grove</span><small>文档工作台</small></a></li>
+              <li><a href="/vault/"><span>密码库 Vault</span><small>管理中心</small></a></li>
+              <li><a href="/crew/"><span>AI 班组 Crew</span><small>多代理协作</small></a></li>
+              <li><a href="/pay/demo"><span>支付演示</span><small>订单与权益</small></a></li>
+              <li><a href="/auth/account"><span>我的账号</span><small>统一身份</small></a></li>
+            </ul>
+          </div>
+        </details>
+      </div>
+      <nav class="security-nav" aria-label="安全中心辅助导航"><a id="security-report" href="mailto:support@linkee.top?subject=%5Blinkee-vault%5D%20">报告漏洞</a><button type="button" class="secondary cmd-trigger" data-cmd-open aria-label="打开快捷命令面板">⌘K</button><a class="security-login" href="/vault/auth/login">微信扫码登录</a><button type="button" class="secondary theme-toggle"><span class="theme-toggle-label" aria-hidden="true">深色</span></button></nav>
     </header>
     <main id="main" class="security-main">
       <section class="security-hero panel" aria-labelledby="security-title">
@@ -63,7 +80,7 @@ lkv mcp  ──►  vault_exec
         <section id="open-source" class="security-section hidden" role="tabpanel" aria-labelledby="security-tab-open-source">
           <header class="section-head"><p class="eyebrow">03 · 开源与验证</p><h2 id="open-title">不要相信我们的说法，用代码和哈希自己验证。</h2><p class="plain-summary">加密核心、CLI、服务端与网页均已开源。尚未提供的发布校验文件会明确标注，不把计划写成已完成。</p></header>
           <details class="evidence-disclosure"><summary>查看源码仓、审计报告与复跑命令</summary><div class="evidence-body">
-            <div class="open-grid"><article class="panel open-card"><span class="badge badge-ok">已开源</span><h3>加密核心 linkee-vault-core</h3><p>Argon2id 密钥派生、AES-256-GCM 加解密、密钥层级、恢复码、审计哈希链。MIT OR Apache-2.0。</p><a class="text-link" href="https://gitee.com/activeclub/linkee-vault-core" target="_blank" rel="noopener">去 Gitee 审查源码 →</a></article><article class="panel open-card"><span class="badge badge-ok">已开源</span><h3>CLI · 服务端 · Web</h3><p>三个仓已公开（MIT OR Apache-2.0）：完成密钥扫描、独立许可证与可复现构建整理，欢迎直接审查。</p><p class="hint"><a class="text-link" href="https://gitee.com/activeclub/linkee-vault-cli" target="_blank" rel="noopener">CLI 源码</a> · <a class="text-link" href="https://gitee.com/activeclub/linkee-vault-service" target="_blank" rel="noopener">服务端源码</a> · <a class="text-link" href="https://gitee.com/activeclub/linkee-vault-web" target="_blank" rel="noopener">Web 源码</a> · <a class="text-link" href="https://gitee.com/activeclub/linkee-vault-core/blob/master/SECURITY-AUDIT-20261211.md" target="_blank" rel="noopener">AI 辅助安全审计报告（非第三方）</a></p></article></div>
+            <div class="open-grid"><article class="panel open-card"><span class="badge badge-ok">已开源</span><h3>GitHub 单仓 · YuniQ1/vault</h3><p>加密核心、CLI/MCP、WASM、服务端与网页整合在同一仓库，开箱可编译验证，含多平台 Releases 与 SHA256SUMS。MIT OR Apache-2.0。</p><p class="hint"><a class="text-link" href="https://github.com/YuniQ1/vault" target="_blank" rel="noopener">去 GitHub 审查源码 →</a> · <a class="text-link" href="https://github.com/YuniQ1/vault/releases" target="_blank" rel="noopener">发布产物与校验和</a> · <a class="text-link" href="https://gitee.com/activeclub/linkee-vault-core" target="_blank" rel="noopener">Gitee 加密核心</a></p></article><article class="panel open-card"><span class="badge badge-ok">已开源</span><h3>Gitee 分仓 · CLI · 服务端 · Web</h3><p>国内镜像分仓同步公开（MIT OR Apache-2.0）：完成密钥扫描、独立许可证与可复现构建整理，欢迎直接审查。</p><p class="hint"><a class="text-link" href="https://gitee.com/activeclub/linkee-vault-cli" target="_blank" rel="noopener">CLI 源码</a> · <a class="text-link" href="https://gitee.com/activeclub/linkee-vault-service" target="_blank" rel="noopener">服务端源码</a> · <a class="text-link" href="https://gitee.com/activeclub/linkee-vault-web" target="_blank" rel="noopener">Web 源码</a> · <a class="text-link" href="https://github.com/YuniQ1/vault/blob/main/docs/SECURITY-AUDIT-20261211.md" target="_blank" rel="noopener">AI 辅助安全审计报告（非第三方）</a></p></article></div>
             <div class="panel verify-panel"><h3>你可以复跑的验证</h3><ol class="verify-steps"><li><strong>检查发布产物</strong><code>shasum -a 256 lkv-darwin-universal &amp;&amp; cat lkv-darwin-universal.sha256</code><span class="hint">当前网页未列出 SHA256SUMS 下载页；发布产物生成后在此补充。</span></li><li><strong>检查 MCP 工具面</strong><code>scripts/verify-mcp.sh  # 断言工具表不含 reveal / copy / export</code></li><li><strong>检查输出脱敏</strong><code>scripts/verify-mcp.sh  # 断言 vault_exec 返回体不含测试 Secret（仅 MCP 层脱敏）</code></li><li><strong>检查服务端数据</strong><code>vault_item 只有 meta_ct / secret_ct / wrapped keys；vault_item_index 只有条目名/字段名，没有 password / username / notes 明文字段</code></li></ol><p class="hint">完整的检查脚本与审计范围见仓库内 <code>scripts/verify-release.sh</code>、<code>scripts/verify-mcp.sh</code> 与 <code>OPEN-SOURCE-READY.md</code>。</p><p class="hint"><strong>边界说明：</strong><code>lkv exec</code> 会把子进程 stdout 直接输出到终端，CLI 终端本身不做脱敏；请不要用它 echo 真实密码。MCP 的 <code>vault_exec</code> 才会对返回给模型的输出做 Secret 值脱敏。</p></div>
           </div></details>
         </section>
@@ -74,6 +91,26 @@ lkv mcp  ──►  vault_exec
       </div>
     </main>
     <footer class="security-footer"><p>Linkee Vault · 密码只存密文 · AI 不接触明文</p><p><a href="/vault/">返回管理中心</a> · <a href="mailto:support@linkee.top">support@linkee.top</a> · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">浙ICP备2022005517号</a></p></footer>
+  </div>
+  <div id="vault-cmd-overlay" class="modal-overlay hidden">
+    <section class="cmd-dialog" role="dialog" aria-modal="true" aria-labelledby="vault-cmd-title">
+      <header class="dialog-head">
+        <div><p class="eyebrow">快捷命令 · ⌘K</p><h2 id="vault-cmd-title">快速跳转与操作</h2></div>
+        <button id="vault-cmd-close" type="button" class="icon-btn" aria-label="关闭命令面板">×</button>
+      </header>
+      <div class="cmd-search-wrap"><input id="vault-cmd-input" type="search" autocomplete="off" placeholder="输入安全主题或应用名，例如：威胁模型、知识林、深色" aria-label="筛选命令" /></div>
+      <div class="cmd-list" data-scroll-region="detail" tabindex="0">
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="#boundary" data-cmd-keywords="数据边界 密文 boundary"><span>数据边界</span><small>安全证据</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="#ai" data-cmd-keywords="ai mcp 工具 边界"><span>AI 边界</span><small>安全证据</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="#open-source" data-cmd-keywords="开源 验证 哈希"><span>开源验证</span><small>安全证据</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="#threat-model" data-cmd-keywords="威胁模型 边界 风险"><span>威胁模型</span><small>安全证据</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-action="toggle-theme" data-cmd-keywords="深色 浅色 主题 theme dark light"><span>切换浅色 / 深色主题</span><small>全站同步</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="/vault/" data-cmd-keywords="vault 管理中心 密码箱"><span>返回 Vault 管理中心</span><small>Vault</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="/" data-cmd-keywords="官网 linkee"><span>Linkee 官网</span><small>切换应用</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="/grove/" data-cmd-keywords="知识林 grove markdown"><span>知识林 Grove</span><small>切换应用</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="/pay/demo" data-cmd-keywords="支付 pay demo"><span>支付演示</span><small>切换应用</small></button>
+      </div>
+    </section>
   </div>
 </body>
 </html>

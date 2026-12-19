@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -386,5 +387,74 @@ func TestVaultTrustRedesign064(t *testing.T) {
 	}
 	if _, err := os.ReadFile("static/security.js"); err != nil {
 		t.Errorf("064 安全中心复制脚本缺失: %v", err)
+	}
+}
+
+// 071：棱镜 2.0 统一顶栏、主题桥接、暗色焦点锚点、命令面板与未定义变量防回归。
+func TestVaultPrismV2Upgrade071(t *testing.T) {
+	indexHTML := mustRead(t, "static/index.html")
+	secHTML := mustRead(t, "static/security.html")
+	themeJS := mustRead(t, "static/theme.js")
+	appJS := mustRead(t, "static/app.js")
+	secJS := mustRead(t, "static/security.js")
+	styleCSS := mustRead(t, "static/style.css")
+	tokensCSS := mustRead(t, "static/prism-generated/tokens.css")
+	prism2CSS := mustRead(t, "static/prism-generated/prism2-ext.css")
+
+	for _, want := range []string{
+		`href="./prism-generated/prism2-ext.css"`,
+		`class="app-switcher"`,
+		`data-cmd-open`,
+		`id="home-unlock-progress"`,
+		`id="vault-cmd-overlay"`,
+	} {
+		if !strings.Contains(indexHTML, want) {
+			t.Errorf("index.html 缺少棱镜 2.0 语义 %q", want)
+		}
+	}
+	for _, want := range []string{
+		`href="./prism-generated/prism2-ext.css"`,
+		`class="app-switcher"`,
+		`data-cmd-open`,
+		`id="vault-cmd-overlay"`,
+	} {
+		if !strings.Contains(secHTML, want) {
+			t.Errorf("security.html 缺少棱镜 2.0 语义 %q", want)
+		}
+	}
+	for _, want := range []string{"linkee_theme", "prism-theme", "vault-cmd-overlay", "app-switcher"} {
+		if !strings.Contains(themeJS, want) {
+			t.Errorf("theme.js 缺少棱镜 2.0 桥接/外壳逻辑 %q", want)
+		}
+	}
+	for _, want := range []string{"已复制 ✓", "home-unlock-progress", "dangerGuardTimer"} {
+		if !strings.Contains(appJS, want) {
+			t.Errorf("app.js 缺少棱镜 2.0 交互增强 %q", want)
+		}
+	}
+	if !strings.Contains(secJS, "已复制 ✓") {
+		t.Error("security.js 缺少复制变形反馈")
+	}
+	// 回归防线：style.css 引用的所有 --prism-* 变量必须全部在 tokens.css / prism2-ext.css 中定义
+	defRe := regexp.MustCompile(`(--prism-[a-z0-9-]+)\s*:`)
+	useRe := regexp.MustCompile(`var\((--prism-[a-z0-9-]+)`)
+	defined := map[string]bool{}
+	for _, m := range defRe.FindAllStringSubmatch(tokensCSS+"\n"+prism2CSS, -1) {
+		defined[m[1]] = true
+	}
+	for _, m := range useRe.FindAllStringSubmatch(styleCSS, -1) {
+		if !defined[m[1]] {
+			t.Errorf("style.css 引用了未定义的棱镜变量 %q", m[1])
+		}
+	}
+	// 回归（2026-12-19 浏览器走查）：安全中心单屏锁定 overflow: hidden，360px 窄屏顶栏不换行且底部避开帮助悬浮球
+	for _, want := range []string{
+		".security-shell { width: 100%; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden;",
+		"body.logged-out .gate-bottom { padding-right: 54px; }",
+		".gate-brand-lockup strong, .security-brand strong, .gate-nav-links a, .gate-nav-links button, .security-nav a, .security-nav button { white-space: nowrap; }",
+	} {
+		if !strings.Contains(styleCSS, want) {
+			t.Errorf("style.css 缺少浏览器走查回归规则 %q", want)
+		}
 	}
 }

@@ -143,18 +143,40 @@
 
   let modalResolve = null;
   let modalLastFocus = null;
+  let dangerGuardTimer = null;
+  function clearDangerGuard() {
+    if (dangerGuardTimer) { clearInterval(dangerGuardTimer); dangerGuardTimer = null; }
+  }
   function modalOpen() { return $('modal-overlay') && !$('modal-overlay').classList.contains('hidden'); }
   function showModal({ title, body = '', confirmText = '确认', cancelText = '取消', danger = false, inputLabel = '', inputValue = '' }) {
     return new Promise((resolve) => {
       if (taskOpen()) closeTask(false);
       if (unlockOpen()) closeUnlock(false, false);
       if (modalOpen()) closeModal(false);
+      clearDangerGuard();
       modalLastFocus = document.activeElement;
       text($('modal-title'), title);
       text($('modal-body'), body);
       text($('modal-cancel'), cancelText);
-      text($('modal-confirm'), confirmText);
-      $('modal-confirm').className = danger ? 'btn danger' : 'btn';
+      const confirmBtn = $('modal-confirm');
+      text(confirmBtn, confirmText);
+      confirmBtn.className = danger ? 'btn danger' : 'btn';
+      confirmBtn.disabled = false;
+      if (danger && !inputLabel) {
+        let remain = 2;
+        confirmBtn.disabled = true;
+        text(confirmBtn, `${confirmText} (${remain}s)`);
+        dangerGuardTimer = setInterval(() => {
+          remain -= 1;
+          if (remain <= 0) {
+            clearDangerGuard();
+            confirmBtn.disabled = false;
+            text(confirmBtn, confirmText);
+          } else {
+            text(confirmBtn, `${confirmText} (${remain}s)`);
+          }
+        }, 1000);
+      }
       const wrap = $('modal-input-wrap');
       const input = $('modal-input');
       if (inputLabel) { show(wrap); text($('modal-input-label'), inputLabel); input.value = inputValue; }
@@ -162,12 +184,14 @@
       show($('modal-overlay'));
       syncOverlayBackground();
       modalResolve = resolve;
-      setTimeout(() => (inputLabel ? input : $('modal-confirm')).focus(), 0);
+      setTimeout(() => (inputLabel ? input : (danger ? $('modal-cancel') : confirmBtn)).focus(), 0);
     });
   }
 
   function closeModal(ok) {
     if (!modalOpen()) return;
+    clearDangerGuard();
+    $('modal-confirm').disabled = false;
     const hadInput = !$('modal-input-wrap').classList.contains('hidden');
     const value = $('modal-input').value;
     $('modal-input').value = '';
@@ -425,8 +449,8 @@
       const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'secondary'; toggle.textContent = field.visible ? '隐藏' : '显示';
       toggle.setAttribute('aria-pressed', String(field.visible)); toggle.setAttribute('aria-label', `${field.visible ? '隐藏' : '显示'}${item.title}的${field.key}`);
       toggle.onclick = () => { field.visible = !field.visible; renderItemDetail(item, field.key, false); };
-      const copy = document.createElement('button'); copy.type = 'button'; copy.textContent = '复制'; copy.dataset.copyField = field.key;
-      copy.setAttribute('aria-label', `复制${item.title}的${field.key}`); copy.onclick = () => copyField(item, field);
+      const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'copy-morph'; copy.textContent = '复制'; copy.dataset.copyField = field.key;
+      copy.setAttribute('aria-label', `复制${item.title}的${field.key}`); copy.onclick = () => copyField(item, field, copy);
       actions.append(toggle, copy);
     }
     row.append(key, value, actions); return row;
@@ -468,7 +492,7 @@
 
   function openItemDetail(item, fieldKey = '') { renderItemDetail(item, fieldKey, true); }
 
-  async function copyField(item, field) {
+  async function copyField(item, field, button = null) {
     if (!state.cred.unlocked) { openUnlock({ itemId: item.id || item.item_id, fieldKey: field.key }); return; }
     if (!field.value) { toast('这个字段是空的，没有可复制的内容'); return; }
     let ok = false;
@@ -478,8 +502,15 @@
       try { ok = document.execCommand('copy'); } catch { ok = false; }
       area.remove();
     }
-    if (ok) { hide($('detail-copy-error')); toast(`已复制「${item.title}」的 ${field.key}`); }
-    else {
+    if (ok) {
+      hide($('detail-copy-error'));
+      if (button) {
+        button.dataset.copied = 'true';
+        button.textContent = '已复制 ✓';
+        setTimeout(() => { if (button.isConnected) { delete button.dataset.copied; button.textContent = '复制'; } }, 1800);
+      }
+      toast(`已复制「${item.title}」的 ${field.key}（建议 30 秒内使用并清空剪贴板）`);
+    } else {
       const error = $('detail-copy-error');
       if (error) { text(error, '复制失败。请检查剪贴板权限，或点击“显示”后手动选择字段值。'); show(error); }
       field.visible = true;
@@ -488,9 +519,15 @@
   }
 
   function renderHomeCountdown() {
-    if (!state.cred.unlocked) { text($('home-countdown'), ''); return; }
+    const bar = $('home-unlock-progress');
+    if (!state.cred.unlocked) {
+      text($('home-countdown'), '');
+      if (bar) bar.value = 0;
+      return;
+    }
     const left = Math.max(0, state.cred.idleUntil - Date.now());
     text($('home-countdown'), `剩余 ${Math.floor(left / 60000)}:${pad2(Math.floor((left % 60000) / 1000))}`);
+    if (bar) bar.value = Math.ceil(left / 1000);
   }
 
   function renderHomeStatus() {
@@ -1039,12 +1076,21 @@
   }
 
   function bindCopyButtons() {
-    for (const button of document.querySelectorAll('[data-copy-target]')) button.addEventListener('click', async () => {
-      const target = $(button.dataset.copyTarget); if (!target) return; const value = target.innerText || target.textContent || ''; let ok = false;
-      try { await navigator.clipboard.writeText(value); ok = true; } catch { /* 回退 */ }
-      if (!ok) { const area = document.createElement('textarea'); area.value = value; area.className = 'clipboard-helper'; document.body.appendChild(area); area.select(); try { ok = document.execCommand('copy'); } catch { ok = false; } area.remove(); }
-      toast(ok ? '命令已复制' : '复制失败，请手动选择命令');
-    });
+    for (const button of document.querySelectorAll('[data-copy-target]')) {
+      const idleLabel = button.textContent || '复制命令';
+      button.classList.add('copy-morph');
+      button.addEventListener('click', async () => {
+        const target = $(button.dataset.copyTarget); if (!target) return; const value = target.innerText || target.textContent || ''; let ok = false;
+        try { await navigator.clipboard.writeText(value); ok = true; } catch { /* 回退 */ }
+        if (!ok) { const area = document.createElement('textarea'); area.value = value; area.className = 'clipboard-helper'; document.body.appendChild(area); area.select(); try { ok = document.execCommand('copy'); } catch { ok = false; } area.remove(); }
+        if (ok) {
+          button.dataset.copied = 'true';
+          button.textContent = '已复制 ✓';
+          setTimeout(() => { if (button.isConnected) { delete button.dataset.copied; button.textContent = idleLabel; } }, 1800);
+        }
+        toast(ok ? '命令已复制' : '复制失败，请手动选择命令');
+      });
+    }
   }
 
   async function init() { try { const me = await api('/vault/auth/me'); setLoggedIn(me.account || ''); } catch { setLoggedOut(); } }

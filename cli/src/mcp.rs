@@ -744,7 +744,130 @@ fn linux_prompt(prompt: &str, title: &str) -> Result<String> {
         .to_string())
 }
 
-// ── Agent 配置 ───────────────────────────────────────────────────
+// ── Agent 配置与探测 ─────────────────────────────────────────────
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DetectedAgent {
+    pub id: &'static str,
+    pub label: &'static str,
+    pub can_write: bool,
+    pub configured: bool,
+    pub hint: String,
+}
+
+/// 探测本机已安装的常见 AI 编程工具（只读检查常见目录/PATH，不修改任何文件）。
+pub fn detect_agents() -> Vec<DetectedAgent> {
+    detect_agents_in(&home_dir())
+}
+
+fn detect_agents_in(home: &std::path::Path) -> Vec<DetectedAgent> {
+    let mut found = Vec::new();
+
+    // 1. Claude Code
+    let claude_dir = home.join(".claude");
+    if claude_dir.exists() || command_in_path("claude") {
+        let cfg = home.join(".claude.json");
+        let configured = file_contains_key(&cfg, "linkee-vault");
+        found.push(DetectedAgent {
+            id: "claude",
+            label: "Claude Code",
+            can_write: false,
+            configured,
+            hint: "打印 `claude mcp add` 命令".into(),
+        });
+    }
+
+    // 2. Cursor
+    let cursor_dir = home.join(".cursor");
+    let cursor_cfg = cursor_dir.join("mcp.json");
+    if cursor_dir.exists() || std::path::Path::new("/Applications/Cursor.app").exists() {
+        found.push(DetectedAgent {
+            id: "cursor",
+            label: "Cursor",
+            can_write: true,
+            configured: file_contains_key(&cursor_cfg, "linkee-vault"),
+            hint: cursor_cfg.display().to_string(),
+        });
+    }
+
+    // 3. Windsurf
+    let windsurf_dir = home.join(".codeium/windsurf");
+    let windsurf_cfg = windsurf_dir.join("mcp_config.json");
+    if windsurf_dir.exists() || std::path::Path::new("/Applications/Windsurf.app").exists() {
+        found.push(DetectedAgent {
+            id: "windsurf",
+            label: "Windsurf",
+            can_write: true,
+            configured: file_contains_key(&windsurf_cfg, "linkee-vault"),
+            hint: windsurf_cfg.display().to_string(),
+        });
+    }
+
+    // 4. Codex CLI
+    let codex_dir = home.join(".codex");
+    let codex_cfg = codex_dir.join("config.toml");
+    if codex_dir.exists() || command_in_path("codex") {
+        found.push(DetectedAgent {
+            id: "codex",
+            label: "Codex CLI",
+            can_write: false,
+            configured: file_contains_key(&codex_cfg, "linkee-vault"),
+            hint: "打印 ~/.codex/config.toml 片段".into(),
+        });
+    }
+
+    // 5. pi
+    let pi_dir = home.join(".pi");
+    let pi_cfg = home.join(".pi/agent/mcp.json");
+    if pi_dir.exists() || command_in_path("pi") {
+        found.push(DetectedAgent {
+            id: "pi",
+            label: "pi",
+            can_write: true,
+            configured: file_contains_key(&pi_cfg, "linkee-vault"),
+            hint: pi_cfg.display().to_string(),
+        });
+    }
+
+    found
+}
+
+fn command_in_path(name: &str) -> bool {
+    let Some(paths) = std::env::var_os("PATH") else {
+        return false;
+    };
+    #[cfg(windows)]
+    let candidates = [format!("{name}.exe"), format!("{name}.cmd"), name.to_string()];
+    #[cfg(not(windows))]
+    let candidates = [name.to_string()];
+    std::env::split_paths(&paths).any(|dir| candidates.iter().any(|c| dir.join(c).is_file()))
+}
+
+fn file_contains_key(path: &std::path::Path, needle: &str) -> bool {
+    std::fs::read_to_string(path)
+        .map(|s| s.contains(needle))
+        .unwrap_or(false)
+}
+
+/// 打印本机探测到的 AI 工具与一键接入建议。
+pub fn print_detected_agents() {
+    let agents = detect_agents();
+    if agents.is_empty() {
+        println!("未在本机探测到常见 AI 编程工具（支持 pi / claude / cursor / windsurf / codex）。");
+        println!("可手动查看配置：lkv setup --agent cursor --print-config");
+        return;
+    }
+    println!("探测到以下本机 AI 工具：");
+    for a in &agents {
+        let status = if a.configured { "已配置" } else { "未配置" };
+        let action = if a.can_write {
+            format!("lkv setup --agent {} --write", a.id)
+        } else {
+            format!("lkv setup --agent {}", a.id)
+        };
+        println!("  - {:<12} [{}]  ({})  → {}", a.label, status, a.hint, action);
+    }
+}
 
 /// 生成/写入 MCP 配置。默认只打印，`--write` 才写文件。
 pub fn setup(agent: &str, print_config: bool, write: bool, force: bool) -> Result<()> {
@@ -753,17 +876,30 @@ pub fn setup(agent: &str, print_config: bool, write: bool, force: bool) -> Resul
         .display()
         .to_string();
     let agent = agent.trim().to_ascii_lowercase();
+    if agent == "codex" {
+        if write && !print_config {
+            bail!(
+                "Codex CLI 使用 TOML 配置，请运行 `lkv setup --agent codex` 复制片段到 ~/.codex/config.toml（本工具不直接改写 TOML 以避免破坏现有配置）"
+            );
+        }
+        println!("请将以下片段添加到 ~/.codex/config.toml：");
+        println!();
+        println!("[mcp_servers.linkee-vault]");
+        println!("command = {}", serde_json::to_string(&exe)?);
+        println!("args = [\"mcp\"]");
+        return Ok(());
+    }
     let entry = match agent.as_str() {
         "pi" | "cursor" => json!({
             "type": "stdio",
             "command": exe,
             "args": ["mcp"]
         }),
-        "claude" => json!({
+        "claude" | "windsurf" => json!({
             "command": exe,
             "args": ["mcp"]
         }),
-        _ => bail!("不支持的 agent：{agent}（可选 pi / claude / cursor）"),
+        _ => bail!("不支持的 agent：{agent}（可选 pi / claude / cursor / windsurf / codex）"),
     };
     let config = json!({"mcpServers": {"linkee-vault": entry.clone()}});
     if print_config || !write {
@@ -784,7 +920,7 @@ pub fn setup(agent: &str, print_config: bool, write: bool, force: bool) -> Resul
         }
         if !write {
             println!(
-                "\n提示：加 --write 可直接写入对应配置文件（pi: ~/.pi/agent/mcp.json，cursor: ~/.cursor/mcp.json）。"
+                "\n提示：加 --write 可直接写入对应配置文件（pi: ~/.pi/agent/mcp.json，cursor: ~/.cursor/mcp.json，windsurf: ~/.codeium/windsurf/mcp_config.json）。"
             );
         }
         return Ok(());
@@ -797,10 +933,21 @@ pub fn setup(agent: &str, print_config: bool, write: bool, force: bool) -> Resul
     let path = match agent.as_str() {
         "pi" => home_dir().join(".pi/agent/mcp.json"),
         "cursor" => home_dir().join(".cursor/mcp.json"),
+        "windsurf" => home_dir().join(".codeium/windsurf/mcp_config.json"),
         _ => unreachable!(),
     };
+    write_mcp_json_config(&path, &entry, force, &agent, &exe)
+}
+
+fn write_mcp_json_config(
+    path: &std::path::Path,
+    entry: &Value,
+    force: bool,
+    agent: &str,
+    exe: &str,
+) -> Result<()> {
     let mut root: Value = if path.exists() {
-        let raw = std::fs::read_to_string(&path).context("读取现有 MCP 配置失败")?;
+        let raw = std::fs::read_to_string(path).context("读取现有 MCP 配置失败")?;
         serde_json::from_str(&raw).unwrap_or_else(|_| json!({}))
     } else {
         json!({})
@@ -814,7 +961,7 @@ pub fn setup(agent: &str, print_config: bool, write: bool, force: bool) -> Resul
             path.display()
         );
     }
-    root["mcpServers"]["linkee-vault"] = entry;
+    root["mcpServers"]["linkee-vault"] = entry.clone();
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).ok();
     }
@@ -826,10 +973,10 @@ pub fn setup(agent: &str, print_config: bool, write: bool, force: bool) -> Resul
                 .map(|d| d.as_secs())
                 .unwrap_or(0)
         ));
-        std::fs::copy(&path, &backup).ok();
+        std::fs::copy(path, &backup).ok();
         println!("已备份原配置：{}", backup.display());
     }
-    std::fs::write(&path, serde_json::to_string_pretty(&root)?)
+    std::fs::write(path, serde_json::to_string_pretty(&root)?)
         .with_context(|| format!("写入 {} 失败", path.display()))?;
     println!("已写入 {}（linkee-vault → {} mcp）", path.display(), exe);
     println!("重启 {agent} 后即可在 MCP 工具列表看到 vault_* 工具。");
@@ -909,5 +1056,28 @@ mod tests {
         let out = cap_output(s);
         assert!(out.len() <= MAX_OUTPUT_BYTES + 64);
         assert!(out.ends_with("已截断）"));
+    }
+
+    #[test]
+    fn detects_agents_and_writes_config_safely_with_backup() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join(".codeium/windsurf")).unwrap();
+        std::fs::create_dir_all(dir.path().join(".cursor")).unwrap();
+        let detected = detect_agents_in(dir.path());
+        assert!(detected.iter().any(|a| a.id == "windsurf" && !a.configured));
+        assert!(detected.iter().any(|a| a.id == "cursor" && !a.configured));
+
+        let cfg = dir.path().join(".codeium/windsurf/mcp_config.json");
+        std::fs::write(&cfg, r#"{"mcpServers":{"other":{"command":"foo"}}}"#).unwrap();
+        let entry = json!({"command": "/usr/local/bin/lkv", "args": ["mcp"]});
+        write_mcp_json_config(&cfg, &entry, false, "windsurf", "/usr/local/bin/lkv").unwrap();
+        // 再次写入无 --force 应拒绝且保留原文件
+        assert!(write_mcp_json_config(&cfg, &entry, false, "windsurf", "/usr/local/bin/lkv").is_err());
+        let saved: Value = serde_json::from_str(&std::fs::read_to_string(&cfg).unwrap()).unwrap();
+        assert!(saved["mcpServers"]["other"].is_object());
+        assert_eq!(saved["mcpServers"]["linkee-vault"]["args"], json!(["mcp"]));
+        // 再次探测应显示 windsurf 已配置
+        let detected_after = detect_agents_in(dir.path());
+        assert!(detected_after.iter().any(|a| a.id == "windsurf" && a.configured));
     }
 }

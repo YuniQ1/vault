@@ -468,6 +468,36 @@ pub fn update_item(path: &Path, password: &[u8], id: &str, draft: &ItemDraft) ->
     Ok(rev)
 }
 
+/// 在已打开的库上一次性新建或更新条目（仅一次加密与一次落盘，供 `import-env` 批量写入）。
+pub fn save_draft_in(
+    file: &mut VaultFile,
+    mk: &[u8; KEY_LEN],
+    salt: &[u8],
+    path: &Path,
+    existing_id: Option<&str>,
+    draft: &ItemDraft,
+) -> Result<(String, u64)> {
+    let _title = normalize_name(&draft.title)?;
+    let (id, rev) = if let Some(id) = existing_id {
+        let pos = file
+            .items
+            .iter()
+            .position(|it| it.id == id)
+            .ok_or(Error::InvalidParameter("item not found"))?;
+        let rev = file.items[pos].rev + 1;
+        let item = seal_item(file, id, rev, draft)?;
+        file.items[pos] = item;
+        (id.to_string(), rev)
+    } else {
+        let id = new_item_id();
+        let item = seal_item(file, &id, 1, draft)?;
+        file.items.push(item);
+        (id, 1)
+    };
+    save(file, mk, salt, path)?;
+    Ok((id, rev))
+}
+
 /// 删除条目：先从本地库移出；若该条目已同步过，登记 pending delete，下次 sync 推 tombstone。
 ///
 /// 只删本地而不登记会让下次同步把它从云端**拉回来**（复活），所以这里必须一起处理。

@@ -1,0 +1,128 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.4.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    name: Build macOS Universal
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - name: Build arm64 + x86_64 and combine universal binary
+        run: |
+          export CARGO_INCREMENTAL=0
+          cargo build --release -p linkee-vault-cli --target aarch64-apple-darwin
+          cargo build --release -p linkee-vault-cli --target x86_64-apple-darwin
+          mkdir -p dist
+          lipo -create \
+            target/aarch64-apple-darwin/release/linkee-vault-cli \
+            target/x86_64-apple-darwin/release/linkee-vault-cli \
+            -output dist/lkv-darwin-universal
+          chmod +x dist/lkv-darwin-universal
+          (cd dist && shasum -a 256 lkv-darwin-universal > lkv-darwin-universal.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-macos
+          path: dist/
+
+  build-linux-x86_64:
+    name: Build Linux x86_64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build Linux x86_64
+        run: |
+          export CARGO_INCREMENTAL=0
+          cargo build --release -p linkee-vault-cli
+          mkdir -p dist
+          cp target/release/linkee-vault-cli dist/lkv-linux-x86_64
+          chmod +x dist/lkv-linux-x86_64
+          (cd dist && sha256sum lkv-linux-x86_64 > lkv-linux-x86_64.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-linux-x86_64
+          path: dist/
+
+  build-linux-aarch64:
+    name: Build Linux aarch64
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build Linux aarch64
+        run: |
+          export CARGO_INCREMENTAL=0
+          cargo build --release -p linkee-vault-cli
+          mkdir -p dist
+          cp target/release/linkee-vault-cli dist/lkv-linux-aarch64
+          chmod +x dist/lkv-linux-aarch64
+          (cd dist && sha256sum lkv-linux-aarch64 > lkv-linux-aarch64.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-linux-aarch64
+          path: dist/
+
+  build-windows:
+    name: Build Windows x86_64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build Windows x86_64
+        shell: pwsh
+        run: |
+          $env:CARGO_INCREMENTAL = "0"
+          cargo build --release -p linkee-vault-cli
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target/release/linkee-vault-cli.exe dist/lkv-windows-x86_64.exe
+          $hash = (Get-FileHash -Algorithm SHA256 dist/lkv-windows-x86_64.exe).Hash.ToLower()
+          "$hash  lkv-windows-x86_64.exe" | Out-File -Encoding ascii -NoNewline dist/lkv-windows-x86_64.exe.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-windows
+          path: dist/
+
+  publish:
+    name: Publish GitHub Release
+    needs: [build-macos, build-linux-x86_64, build-linux-aarch64, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Combine artifacts and generate SHA256SUMS
+        run: |
+          mkdir -p release-files
+          find artifacts -type f -exec cp {} release-files/ \;
+          (
+            cd release-files
+            sha256sum lkv-darwin-universal lkv-linux-x86_64 lkv-linux-aarch64 lkv-windows-x86_64.exe > SHA256SUMS
+          )
+          cat release-files/SHA256SUMS
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: release-files/*

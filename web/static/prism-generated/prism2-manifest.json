@@ -1,0 +1,9 @@
+{
+  "files": {
+    "prism2-ext.css": "df0b06db6959a39d0a148ef985634555c8d6e72ee4e89a97718740b042fd5a3e"
+  },
+  "generator": "scripts/sync-prism2.py",
+  "source": "specs/071-frontend-uiux-prism-v2/contracts/prism2-tokens.json",
+  "sourceSha256": "3de8bfc5cc23e1304fa0e62603dff0a78ef38c64552eaf34fabb6c07dd1a10e1",
+  "version": "1.1.0-pilot"
+}

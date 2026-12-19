@@ -7,6 +7,7 @@
 mod auth;
 mod clipboard;
 mod devicekey;
+mod envfile;
 mod keychain;
 mod mcp;
 mod remote;
@@ -41,7 +42,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// 初始化本地库（离线默认不强制恢复码）
+    /// 初始化本地库（交互终端支持 1 步向导；离线默认不强制恢复码）
     Init {
         #[arg(long, conflicts_with = "online")]
         offline: bool,
@@ -50,6 +51,9 @@ enum Cmd {
         /// 离线模式也生成恢复码（可选自救）
         #[arg(long)]
         with_recovery: bool,
+        /// 跳过交互式钥匙串与 AI 探测向导（脚本/自动化用）
+        #[arg(long)]
+        no_wizard: bool,
     },
     /// 忘记主密码/换机：用恢复码重设主密码（轮换恢复码）
     Recover {
@@ -235,6 +239,32 @@ enum Cmd {
         #[arg(long)]
         dry_run: bool,
     },
+    /// 从 `.env` 文件一键导入为多 Secret 凭据组（全程不回显明文）
+    ImportEnv {
+        /// `.env` 文件路径
+        file: String,
+        /// 目标凭据组名称（例如 my-app）
+        #[arg(long = "as")]
+        as_name: String,
+        /// 目标条目已存在时，按字段更新/追加（不删除原有其他字段）
+        #[arg(long, conflicts_with = "overwrite")]
+        merge: bool,
+        /// 目标条目已存在时，整组替换为本次导入的字段
+        #[arg(long, conflicts_with = "merge")]
+        overwrite: bool,
+        /// 只预览将导入的变量名与跳过项，不写入保险库（绝不打印值）
+        #[arg(long)]
+        dry_run: bool,
+        /// 新建条目的 AI agent 权限：allowed | needs_approval | prohibited（默认 allowed）
+        #[arg(long, default_value = "allowed")]
+        agent_scope: String,
+        /// 额外生成去值的 `.env.example` 模板（可省略路径，默认 <源文件>.example）
+        #[arg(long, num_args = 0..=1, default_missing_value = "")]
+        create_example: Option<String>,
+        /// 允许覆盖已存在的示例模板文件
+        #[arg(long)]
+        force_example: bool,
+    },
     /// 删除云端账户（不可恢复；需 --yes）
     AccountDelete {
         #[arg(long)]
@@ -263,11 +293,14 @@ enum Cmd {
     },
     /// 启动 MCP stdio 服务（AI agent 第一入口；不提供 reveal/copy/export）
     Mcp,
-    /// 配置 AI agent 的 MCP 接入（pi / claude / cursor）
+    /// 配置 AI agent 的 MCP 接入（pi / claude / cursor / windsurf / codex）
     Setup {
-        /// 目标 agent：pi | claude | cursor
+        /// 目标 agent：pi | claude | cursor | windsurf | codex
         #[arg(long, default_value = "pi")]
         agent: String,
+        /// 自动探测本机已安装的 AI 工具与配置状态
+        #[arg(long)]
+        detect: bool,
         /// 只打印配置，不写文件（默认行为）
         #[arg(long)]
         print_config: bool,
@@ -379,9 +412,9 @@ fn run() -> Result<()> {
     let path = store::vault_path();
     match cli.cmd {
         None => {
-            println!("lkv {}（specs/028 M1）", env!("CARGO_PKG_VERSION"));
+            println!("lkv {}（Linkee Vault CLI）", env!("CARGO_PKG_VERSION"));
             println!(
-                "用法：lkv <init|add|set|ls|show|exec|mcp|setup|request|update|generate|doctor>"
+                "用法：lkv <init|import-env|add|set|ls|show|exec|mcp|setup|request|update|generate|doctor>"
             );
             Ok(())
         }
@@ -389,7 +422,8 @@ fn run() -> Result<()> {
             offline,
             online,
             with_recovery,
-        }) => cmd_init(&path, cli.password_stdin, offline, online, with_recovery),
+            no_wizard,
+        }) => cmd_init(&path, cli.password_stdin, offline, online, with_recovery, no_wizard),
         Some(Cmd::Recover { recovery_stdin }) => {
             cmd_recover(&path, cli.password_stdin, recovery_stdin)
         }
@@ -513,6 +547,27 @@ fn run() -> Result<()> {
         Some(Cmd::ImportCsv { file, dry_run }) => {
             cmd_import_csv(&path, cli.password_stdin, &file, dry_run)
         }
+        Some(Cmd::ImportEnv {
+            file,
+            as_name,
+            merge,
+            overwrite,
+            dry_run,
+            agent_scope,
+            create_example,
+            force_example,
+        }) => cmd_import_env(
+            &path,
+            cli.password_stdin,
+            &file,
+            &as_name,
+            merge,
+            overwrite,
+            dry_run,
+            &agent_scope,
+            create_example,
+            force_example,
+        ),
         Some(Cmd::AccountDelete { yes }) => cmd_account_delete(yes),
         Some(Cmd::Update {
             check,
@@ -524,10 +579,18 @@ fn run() -> Result<()> {
         Some(Cmd::Mcp) => mcp::serve(path),
         Some(Cmd::Setup {
             agent,
+            detect,
             print_config,
             write,
             force,
-        }) => mcp::setup(&agent, print_config, write, force),
+        }) => {
+            if detect {
+                mcp::print_detected_agents();
+                Ok(())
+            } else {
+                mcp::setup(&agent, print_config, write, force)
+            }
+        }
         Some(Cmd::Request {
             name,
             field,
@@ -547,6 +610,7 @@ fn cmd_init(
     offline: bool,
     online: bool,
     with_recovery: bool,
+    no_wizard: bool,
 ) -> Result<()> {
     if path.exists() {
         bail!(
@@ -554,14 +618,15 @@ fn cmd_init(
             path.display()
         );
     }
+    let interactive = !stdin && !no_wizard && std::io::stdin().is_terminal();
     let mode = if online {
         store::VaultMode::Online
-    } else if offline || !std::io::stdin().is_terminal() {
+    } else if offline || !interactive {
         store::VaultMode::Offline
     } else {
-        eprintln!("请选择使用方式：1=仅本机（默认） 2=微信登录并同步");
-        eprint!("输入 1 或 2：");
-        std::io::stdout().flush().ok();
+        eprintln!("请选择使用方式：1=仅本机离线（推荐，10 秒开用） 2=微信登录并云同步");
+        eprint!("输入 1 或 2（默认 1）：");
+        std::io::stderr().flush().ok();
         let mut choice = String::new();
         std::io::stdin().read_line(&mut choice)?;
         init_mode_from_choice(&choice)
@@ -579,10 +644,220 @@ fn cmd_init(
     } else {
         println!("仅保存在本机；未强制生成恢复码，可使用 `lkv export` 做加密备份。");
     }
-    if online {
+    if mode == store::VaultMode::Online {
         println!("下一步：执行 `lkv login` 完成微信登录与云端绑定。");
     }
     println!("ark_fingerprint={}", fingerprint(&file.ark));
+
+    if interactive {
+        run_init_wizard(&pw);
+    }
+    Ok(())
+}
+
+fn run_init_wizard(pw: &[u8]) {
+    println!();
+    eprint!("是否将主密码保存到系统钥匙串，让 AI 直接调用无需反复输密码？[Y/n]：");
+    std::io::stderr().flush().ok();
+    let mut ans = String::new();
+    if std::io::stdin().read_line(&mut ans).is_ok() {
+        let a = ans.trim().to_ascii_lowercase();
+        if a.is_empty() || a == "y" || a == "yes" {
+            match keychain::set_master_password(pw) {
+                Ok(()) => println!("已保存主密码到系统钥匙串（值不回显）。"),
+                Err(e) => eprintln!("提示：保存到系统钥匙串失败（可稍后运行 `lkv keychain-set`）：{e}"),
+            }
+        }
+    }
+
+    let detected = mcp::detect_agents();
+    if !detected.is_empty() {
+        println!();
+        println!("探测到以下本机 AI 编程工具：");
+        for (idx, a) in detected.iter().enumerate() {
+            let status = if a.configured { "已配置" } else { "未配置" };
+            let mode_note = if a.can_write { "自动写入" } else { "打印接入命令" };
+            println!("  {}. {} [{}]（{}）", idx + 1, a.label, status, mode_note);
+        }
+        eprint!("输入编号立即接入（多个用逗号分隔，直接回车跳过）：");
+        std::io::stderr().flush().ok();
+        let mut pick = String::new();
+        if std::io::stdin().read_line(&mut pick).is_ok() {
+            let picks = parse_wizard_picks(&pick, detected.len());
+            for idx in picks {
+                let agent = &detected[idx];
+                println!();
+                if agent.can_write {
+                    if let Err(e) = mcp::setup(agent.id, false, true, false) {
+                        eprintln!("配置 {} 跳过：{e}", agent.label);
+                    }
+                } else if let Err(e) = mcp::setup(agent.id, true, false, false) {
+                    eprintln!("输出 {} 配置失败：{e}", agent.label);
+                }
+            }
+        }
+    }
+
+    println!();
+    println!("准备就绪！试试下一步：");
+    println!("  lkv import-env .env --as my-app        # 一键把项目 .env 导入加密库");
+    println!("  lkv exec my-app -- your-command        # 仅注入子进程执行命令（不回显密码）");
+}
+
+fn parse_wizard_picks(input: &str, max_len: usize) -> Vec<usize> {
+    let mut out = Vec::new();
+    for part in input.split(|c: char| c == ',' || c.is_whitespace()) {
+        if let Ok(n) = part.trim().parse::<usize>() {
+            if n >= 1 && n <= max_len {
+                let idx = n - 1;
+                if !out.contains(&idx) {
+                    out.push(idx);
+                }
+            }
+        }
+    }
+    out
+}
+
+#[allow(clippy::too_many_arguments)]
+fn cmd_import_env(
+    path: &PathBuf,
+    password_stdin: bool,
+    file_path: &str,
+    as_name: &str,
+    merge: bool,
+    overwrite: bool,
+    dry_run: bool,
+    agent_scope: &str,
+    create_example: Option<String>,
+    force_example: bool,
+) -> Result<()> {
+    let name = store::normalize_name(as_name)?;
+    let scope = AgentScope::parse(Some(agent_scope));
+    let raw = std::fs::read_to_string(file_path)
+        .with_context(|| format!("读取 .env 文件失败：{file_path}"))?;
+    let parsed = envfile::parse_dotenv(&raw);
+
+    if !parsed.skipped.is_empty() {
+        eprintln!("跳过 {} 项（仅列键名与原因，不含值）：", parsed.skipped.len());
+        for s in &parsed.skipped {
+            eprintln!("  - 第 {} 行 [{}]：{}", s.line, s.key, s.reason);
+        }
+    }
+    if parsed.entries.is_empty() {
+        bail!("未在 {file_path} 中找到可导入的环境变量");
+    }
+
+    if dry_run {
+        println!(
+            "dry-run：将从 {file_path} 导入 {} 个变量到凭据组「{name}」（AI 权限={scope}，未修改保险库）：",
+            parsed.entries.len()
+        );
+        for e in &parsed.entries {
+            println!("  - {}  →  env:{}", e.key, e.env);
+        }
+        return Ok(());
+    }
+
+    let password = read_master_password(password_stdin, false)?;
+    let (mut vault, mk, salt) = store::open_with_key(&password, path)
+        .map_err(|e| anyhow::anyhow!("解锁失败（主密码错误或本地库不存在）: {e}"))?;
+
+    let existing = find_item(&vault, &name).ok().cloned();
+    let (existing_id, draft) = if let Some(item) = existing {
+        if !merge && !overwrite {
+            bail!(
+                "凭据组「{name}」已存在；如需按字段更新/追加请加 --merge，如需整组替换请加 --overwrite"
+            );
+        }
+        let mut draft = store::item_draft_in(&vault, &item.id)?;
+        if overwrite {
+            draft.fields = parsed
+                .entries
+                .iter()
+                .map(|e| Field {
+                    field_id: None,
+                    key: e.key.clone(),
+                    value: e.value.clone(),
+                    env: Some(e.env.clone()),
+                    hidden: true,
+                    extra: BTreeMap::new(),
+                })
+                .collect();
+            draft.agent_scope = Some(scope.as_str().to_string());
+        } else {
+            for e in &parsed.entries {
+                if let Some(f) = draft
+                    .fields
+                    .iter_mut()
+                    .find(|f| f.key.eq_ignore_ascii_case(&e.key))
+                {
+                    f.value = e.value.clone();
+                    f.env = Some(e.env.clone());
+                    f.hidden = true;
+                } else {
+                    draft.fields.push(Field {
+                        field_id: None,
+                        key: e.key.clone(),
+                        value: e.value.clone(),
+                        env: Some(e.env.clone()),
+                        hidden: true,
+                        extra: BTreeMap::new(),
+                    });
+                }
+            }
+        }
+        (Some(item.id), draft)
+    } else {
+        let fields = parsed
+            .entries
+            .iter()
+            .map(|e| Field {
+                field_id: None,
+                key: e.key.clone(),
+                value: e.value.clone(),
+                env: Some(e.env.clone()),
+                hidden: true,
+                extra: BTreeMap::new(),
+            })
+            .collect();
+        (
+            None,
+            store::ItemDraft {
+                item_type: "api_key".into(),
+                title: name.clone(),
+                tags: vec!["env".into()],
+                urls: Vec::new(),
+                username: None,
+                password: None,
+                fields,
+                notes: None,
+                agent_scope: Some(scope.as_str().to_string()),
+            },
+        )
+    };
+
+    let (id, rev) =
+        store::save_draft_in(&mut vault, &mk, &salt, path, existing_id.as_deref(), &draft)
+            .context("写入本地库失败")?;
+    store::audit("import_env", &id, "ok", "lkv-import-env");
+
+    println!(
+        "已导入 {} 个 Secret 到凭据组「{name}」（id={id}，rev={rev}，AI 权限={}），值未回显。",
+        parsed.entries.len(),
+        AgentScope::parse(draft.agent_scope.as_deref())
+    );
+
+    if let Some(ex_path) = create_example {
+        let dest = if ex_path.trim().is_empty() {
+            PathBuf::from(format!("{file_path}.example"))
+        } else {
+            PathBuf::from(ex_path)
+        };
+        envfile::write_example(&dest, &raw, force_example)?;
+        println!("已生成不含真值的示例模板：{}", dest.display());
+    }
+    println!("安全提示：确认 `lkv exec {name} -- <命令>` 可用后，请确保 `{file_path}` 在 .gitignore 中或及时清理明文文件。");
     Ok(())
 }
 
@@ -2328,5 +2603,11 @@ mod init_mode_tests {
             super::init_mode_from_choice("2\n"),
             super::store::VaultMode::Online
         );
+    }
+
+    #[test]
+    fn wizard_picks_deduplicates_and_filters_bounds() {
+        assert_eq!(super::parse_wizard_picks("", 3), Vec::<usize>::new());
+        assert_eq!(super::parse_wizard_picks("1, 3 1 99 0", 3), vec![0, 2]);
     }
 }

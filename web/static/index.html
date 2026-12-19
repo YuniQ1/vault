@@ -7,8 +7,9 @@
   <meta name="description" content="Linkee Vault：给 AI 用的密码保险箱。服务器只存密文，AI 只调用、不读密码。" />
   <title>Linkee Vault</title>
   <link rel="stylesheet" href="./prism-generated/tokens.css" />
-  <link rel="stylesheet" href="./style.css?v=066" />
-  <script src="./theme.js?v=066"></script>
+  <link rel="stylesheet" href="./prism-generated/prism2-ext.css" />
+  <link rel="stylesheet" href="./style.css?v=071" />
+  <script src="./theme.js?v=071"></script>
 </head>
 <body data-product="vault" class="logged-out">
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -49,8 +50,24 @@
     <div id="drawer-scrim" class="drawer-scrim hidden"></div>
     <div class="main-col">
       <header class="topbar">
-        <p class="crumb">Linkee Vault<span aria-hidden="true"> / </span><span id="crumb-page">首页取用</span></p>
-        <div class="topbar-actions"><a class="topbar-link" href="/vault/security" target="_blank" rel="noopener">安全中心</a><button type="button" class="secondary theme-toggle"><span class="theme-toggle-label" aria-hidden="true">深色</span></button></div>
+        <div class="topbar-left">
+          <p class="crumb">Linkee Vault<span aria-hidden="true"> / </span><span id="crumb-page">首页取用</span></p>
+          <details class="app-switcher">
+            <summary aria-label="切换 Linkee 应用">应用 <span aria-hidden="true">▾</span></summary>
+            <div class="app-switcher-menu" role="navigation" aria-label="Linkee 全站应用">
+              <p class="app-switcher-head">Linkee 产品矩阵</p>
+              <ul class="app-switcher-list">
+                <li><a href="/"><span>Linkee 官网</span><small>产品总览</small></a></li>
+                <li><a href="/grove/"><span>知识林 Grove</span><small>文档工作台</small></a></li>
+                <li><a href="/vault/"><span>密码库 Vault</span><small>当前应用</small></a></li>
+                <li><a href="/crew/"><span>AI 班组 Crew</span><small>多代理协作</small></a></li>
+                <li><a href="/pay/demo"><span>支付演示</span><small>订单与权益</small></a></li>
+                <li><a href="/auth/account"><span>我的账号</span><small>统一身份</small></a></li>
+              </ul>
+            </div>
+          </details>
+        </div>
+        <div class="topbar-actions"><button type="button" class="secondary cmd-trigger" data-cmd-open aria-label="打开快捷命令面板">⌘K</button><a class="topbar-link" href="/vault/security" target="_blank" rel="noopener">安全中心</a><button type="button" class="secondary theme-toggle"><span class="theme-toggle-label" aria-hidden="true">深色</span></button></div>
       </header>
       <header id="mobile-bar" class="mobile-bar hidden">
         <button id="mobile-lock-action" type="button" class="mobile-state"><span class="state-dot locked" aria-hidden="true"></span><span id="mobile-state-text">未解锁</span></button>
@@ -59,8 +76,24 @@
       <main id="main">
         <section id="login-gate" class="gate" aria-labelledby="gate-title">
           <header class="gate-nav">
-            <div class="gate-brand-lockup"><svg class="gate-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="gate-path" d="M8 7v13a5 5 0 0 0 5 5h11M8 15h9a5 5 0 0 0 5-5V7" /><circle class="gate-node" cx="8" cy="7" r="2.25" /><circle class="gate-node" cx="22" cy="7" r="2.25" /><circle class="gate-node" cx="24" cy="25" r="2.25" /></svg><span><strong>Linkee Vault</strong><small>安全密码库</small></span></div>
-            <div class="gate-nav-links"><a href="/vault/security">安全中心</a><span class="public-badge">公开可验证</span></div>
+            <div class="gate-nav-left">
+              <div class="gate-brand-lockup"><svg class="gate-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="gate-path" d="M8 7v13a5 5 0 0 0 5 5h11M8 15h9a5 5 0 0 0 5-5V7" /><circle class="gate-node" cx="8" cy="7" r="2.25" /><circle class="gate-node" cx="22" cy="7" r="2.25" /><circle class="gate-node" cx="24" cy="25" r="2.25" /></svg><span><strong>Linkee Vault</strong><small>安全密码库</small></span></div>
+              <details class="app-switcher">
+                <summary aria-label="切换 Linkee 应用">应用 <span aria-hidden="true">▾</span></summary>
+                <div class="app-switcher-menu" role="navigation" aria-label="Linkee 全站应用">
+                  <p class="app-switcher-head">Linkee 产品矩阵</p>
+                  <ul class="app-switcher-list">
+                    <li><a href="/"><span>Linkee 官网</span><small>产品总览</small></a></li>
+                    <li><a href="/grove/"><span>知识林 Grove</span><small>文档工作台</small></a></li>
+                    <li><a href="/vault/"><span>密码库 Vault</span><small>当前应用</small></a></li>
+                    <li><a href="/crew/"><span>AI 班组 Crew</span><small>多代理协作</small></a></li>
+                    <li><a href="/pay/demo"><span>支付演示</span><small>订单与权益</small></a></li>
+                    <li><a href="/auth/account"><span>我的账号</span><small>统一身份</small></a></li>
+                  </ul>
+                </div>
+              </details>
+            </div>
+            <div class="gate-nav-links"><button type="button" class="secondary cmd-trigger" data-cmd-open aria-label="打开快捷命令面板">⌘K</button><a href="/vault/security">安全中心</a><span class="public-badge">公开可验证</span><button type="button" class="secondary theme-toggle"><span class="theme-toggle-label" aria-hidden="true">深色</span></button></div>
           </header>
           <div class="gate-grid">
             <div class="gate-copy">
@@ -96,7 +129,7 @@ vault_generate  # 生成并保存新密码，不回显值</code></pre>
           <div class="home-workspace task-body">
             <section class="collection-panel" aria-labelledby="home-results-title"><div class="list-head"><h2 id="home-results-title">搜索结果</h2><span id="home-total" class="muted"></span></div><div id="home-error" class="inline-error hidden" role="alert"><p id="home-error-text"></p><button id="home-retry" type="button" class="secondary">重试</button></div><div class="list-viewport" id="home-list-viewport"><div id="home-credential-list" class="list" aria-label="首页密码搜索结果"></div></div></section>
             <aside class="home-aside">
-              <section class="compact-status" aria-labelledby="home-status-title"><div><p class="status-kicker" id="home-status-title">安全状态</p><p class="status-line"><span id="home-state-dot" class="state-dot locked" aria-hidden="true"></span><strong id="home-state-text">未解锁</strong><span id="home-countdown" class="countdown"></span></p><p id="home-status-hint" class="hint">只能查看非敏感条目信息。</p></div><button id="home-lock-cta" type="button" class="secondary">去解锁</button><dl class="status-facts"><div><dt>设备</dt><dd id="home-device-fact">加载中</dd></div><div><dt>最近异常</dt><dd id="home-anomaly">加载中</dd></div></dl><span id="home-last-unlock" class="sr-only">—</span></section>
+              <section class="compact-status" aria-labelledby="home-status-title"><div><p class="status-kicker" id="home-status-title">安全状态</p><p class="status-line"><span id="home-state-dot" class="state-dot locked" aria-hidden="true"></span><strong id="home-state-text">未解锁</strong><span id="home-countdown" class="countdown"></span></p><p id="home-status-hint" class="hint">只能查看非敏感条目信息。</p></div><button id="home-lock-cta" type="button" class="secondary">去解锁</button><progress id="home-unlock-progress" class="unlock-progress" max="300" value="0" aria-label="本地解锁剩余时间"></progress><dl class="status-facts"><div><dt>设备</dt><dd id="home-device-fact">加载中</dd></div><div><dt>最近异常</dt><dd id="home-anomaly">加载中</dd></div></dl><span id="home-last-unlock" class="sr-only">—</span></section>
               <section class="recent-panel" aria-labelledby="home-recent-title"><div class="list-head"><h2 id="home-recent-title">最近使用</h2><a href="#/audit">审计</a></div><div id="home-recent-list" class="recent-list"></div></section>
             </aside>
           </div>
@@ -153,6 +186,28 @@ lkv setup --agent pi --write</code></pre><button type="button" class="btn" data-
   <div id="task-overlay" class="modal-overlay hidden"><section class="task-dialog" role="dialog" aria-modal="true" aria-labelledby="task-title"><header class="dialog-head"><div><p class="eyebrow">当前任务</p><h2 id="task-title">详情</h2></div><button id="task-close" type="button" class="icon-btn" aria-label="关闭详情">×</button></header><div id="task-content" class="task-content" data-scroll-region="detail" tabindex="0" aria-label="当前任务详情"></div></section></div>
   <div id="unlock-overlay" class="modal-overlay hidden"><section class="task-dialog unlock-dialog" role="dialog" aria-modal="true" aria-labelledby="unlock-title" aria-describedby="unlock-description"><header class="dialog-head"><div><p class="eyebrow">只在本机解密</p><h2 id="unlock-title">解锁保险箱</h2></div><button id="unlock-close" type="button" class="icon-btn" aria-label="取消解锁">×</button></header><p id="unlock-description">解锁只恢复你正在查看的详情，不会自动复制密码。5 分钟无操作或切到后台会锁定。</p><div class="field"><label class="label-text" for="master-password">主密码</label><input id="master-password" type="password" autocomplete="off" spellcheck="false" placeholder="输入主密码" aria-describedby="unlock-status unlock-error" /></div><p id="unlock-error" class="field-error hidden" role="alert"></p><p id="unlock-status" class="hint" role="status">主密码不上传，也不写入本地存储。</p><div class="modal-actions"><button id="unlock-cancel" type="button" class="secondary">取消</button><button id="unlock-btn" type="button" class="btn">解锁</button></div></section></div>
   <div id="modal-overlay" class="modal-overlay hidden"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-body" data-scroll-region="dialog" tabindex="0"><h2 id="modal-title"></h2><p id="modal-body"></p><div id="modal-input-wrap" class="modal-input hidden"><label id="modal-input-label" class="label-text" for="modal-input"></label><input id="modal-input" autocomplete="off" /></div><div class="modal-actions"><button id="modal-cancel" type="button" class="secondary">取消</button><button id="modal-confirm" type="button" class="btn">确认</button></div></div></div>
-  <script src="./app.js?v=066"></script><script src="./support-chat.js?v=066"></script>
+  <div id="vault-cmd-overlay" class="modal-overlay hidden">
+    <section class="cmd-dialog" role="dialog" aria-modal="true" aria-labelledby="vault-cmd-title">
+      <header class="dialog-head">
+        <div><p class="eyebrow">快捷命令 · ⌘K</p><h2 id="vault-cmd-title">快速跳转与操作</h2></div>
+        <button id="vault-cmd-close" type="button" class="icon-btn" aria-label="关闭命令面板">×</button>
+      </header>
+      <div class="cmd-search-wrap"><input id="vault-cmd-input" type="search" autocomplete="off" placeholder="输入页面或应用名，例如：安全中心、AI、知识林、深色" aria-label="筛选命令" /></div>
+      <div class="cmd-list" data-scroll-region="detail" tabindex="0">
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="#/home" data-cmd-keywords="首页 取用 home"><span>首页取用</span><small>Vault 视图</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="#/credentials" data-cmd-keywords="密码 条目 credentials"><span>密码条目</span><small>Vault 视图</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="#/ai" data-cmd-keywords="ai mcp 智能接入"><span>AI 接入</span><small>MCP 工具边界</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="#/audit" data-cmd-keywords="审计 访问记录 audit"><span>访问记录</span><small>安全与证据</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="#/devices" data-cmd-keywords="设备 devices"><span>已授权设备</span><small>安全与证据</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="/vault/security" data-cmd-keywords="安全中心 security 零知识 开源"><span>安全中心</span><small>公开可验证</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-action="toggle-theme" data-cmd-keywords="深色 浅色 主题 theme dark light"><span>切换浅色 / 深色主题</span><small>全站同步</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="/" data-cmd-keywords="官网 home linkee"><span>Linkee 官网</span><small>切换应用</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="/grove/" data-cmd-keywords="知识林 grove markdown 文档"><span>知识林 Grove</span><small>切换应用</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="/crew/" data-cmd-keywords="crew 班组 agent"><span>AI 班组 Crew</span><small>切换应用</small></button>
+        <button type="button" class="cmd-item" data-cmd-item data-cmd-href="/pay/demo" data-cmd-keywords="支付 pay demo"><span>支付演示</span><small>切换应用</small></button>
+      </div>
+    </section>
+  </div>
+  <script src="./app.js?v=071"></script><script src="./support-chat.js?v=071"></script>
 </body>
 </html>

@@ -58,11 +58,17 @@
 
   document.querySelectorAll('.verify-steps code').forEach((code) => {
     const button = document.createElement('button');
-    button.type = 'button'; button.className = 'secondary verify-copy'; button.textContent = '复制';
+    button.type = 'button'; button.className = 'secondary verify-copy copy-morph'; button.textContent = '复制';
     button.setAttribute('aria-label', '复制这条验证命令');
     button.addEventListener('click', async () => {
-      try { await copyText(code.textContent.trim()); button.textContent = '已复制'; setTimeout(() => { button.textContent = '复制'; }, 1800); }
-      catch { button.textContent = '复制失败，请手动选择'; }
+      try {
+        await copyText(code.textContent.trim());
+        button.dataset.copied = 'true';
+        button.textContent = '已复制 ✓';
+        setTimeout(() => { delete button.dataset.copied; button.textContent = '复制'; }, 1800);
+      } catch {
+        button.textContent = '复制失败，请手动选择';
+      }
     });
     code.parentElement.insertBefore(button, code.nextSibling);
   });
